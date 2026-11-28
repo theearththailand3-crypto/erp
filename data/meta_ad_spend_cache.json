@@ -1,9 +1,9 @@
 {
-  "synced_at": "28/11/2026 19:09",
-  "synced_ts": 1795867793.1279843,
+  "synced_at": "29/11/2026 03:27",
+  "synced_ts": 1795897669.590566,
   "year": 2026,
   "year_th": 2569,
-  "today": "2026-11-28",
+  "today": "2026-11-29",
   "months": [
     "ม.ค.",
     "ก.พ.",
@@ -136,10 +136,10 @@
         "o": 3783,
         "h": 3879,
         "l": 2563,
-        "c": 2913,
-        "t": 90156,
-        "a": 3258,
-        "d": 27,
+        "c": 2637,
+        "t": 90706,
+        "a": 3236,
+        "d": 28,
         "p": true
       }
     ],
@@ -248,10 +248,10 @@
         "o": 422,
         "h": 422,
         "l": 185,
-        "c": 335,
-        "t": 9080,
+        "c": 312,
+        "t": 9139,
         "a": 326,
-        "d": 27,
+        "d": 28,
         "p": true
       }
     ],
@@ -359,11 +359,11 @@
       {
         "o": 1130,
         "h": 1234,
-        "l": 776,
-        "c": 840,
-        "t": 26865,
-        "a": 972,
-        "d": 27,
+        "l": 761,
+        "c": 761,
+        "t": 27038,
+        "a": 964,
+        "d": 28,
         "p": true
       }
     ],
@@ -427,10 +427,10 @@
         "o": 911,
         "h": 1157,
         "l": 418,
-        "c": 679,
-        "t": 21069,
-        "a": 752,
-        "d": 27,
+        "c": 966,
+        "t": 21290,
+        "a": 759,
+        "d": 28,
         "p": true
       }
     ],
@@ -512,10 +512,10 @@
         "o": 490,
         "h": 534,
         "l": 315,
-        "c": 442,
-        "t": 11962,
-        "a": 431,
-        "d": 27,
+        "c": 367,
+        "t": 12016,
+        "a": 429,
+        "d": 28,
         "p": true
       }
     ],
@@ -578,11 +578,11 @@
       {
         "o": 581,
         "h": 743,
-        "l": 251,
-        "c": 347,
-        "t": 13361,
-        "a": 494,
-        "d": 27,
+        "l": 32,
+        "c": 32,
+        "t": 13362,
+        "a": 477,
+        "d": 28,
         "p": true
       }
     ],
@@ -619,10 +619,10 @@
         "o": 248,
         "h": 248,
         "l": 118,
-        "c": 192,
-        "t": 4855,
-        "a": 174,
-        "d": 27,
+        "c": 199,
+        "t": 4898,
+        "a": 175,
+        "d": 28,
         "p": true
       }
     ],
@@ -649,7 +649,7 @@
       }
     ]
   },
-  "grand_total": 630967,
+  "grand_total": 631517,
   "live_campaigns": [
     {
       "id": "120239455647850748",
@@ -658,11 +658,11 @@
       "name": "Real_ PLP",
       "status": "ACTIVE",
       "daily_budget": 960.0,
-      "spend_today": 631.31,
-      "msgs_today": 57,
-      "spend_7d": 6891.59,
-      "msgs_7d": 710,
-      "cost_per_msg_7d": 9.7
+      "spend_today": 42.97,
+      "msgs_today": 3,
+      "spend_7d": 6717.87,
+      "msgs_7d": 681,
+      "cost_per_msg_7d": 9.9
     },
     {
       "id": "120246726430320764",
@@ -671,11 +671,11 @@
       "name": "Realถูกดีจริง",
       "status": "ACTIVE",
       "daily_budget": 760.0,
-      "spend_today": 772.75,
-      "msgs_today": 104,
-      "spend_7d": 5510.14,
-      "msgs_7d": 775,
-      "cost_per_msg_7d": 7.1
+      "spend_today": 27.45,
+      "msgs_today": 10,
+      "spend_7d": 5319.54,
+      "msgs_7d": 781,
+      "cost_per_msg_7d": 6.8
     },
     {
       "id": "120246263223520734",
@@ -684,11 +684,11 @@
       "name": "Realโรงงาน",
       "status": "ACTIVE",
       "daily_budget": 474.49,
-      "spend_today": 320.48,
-      "msgs_today": 72,
-      "spend_7d": 3446.01,
-      "msgs_7d": 644,
-      "cost_per_msg_7d": 5.4
+      "spend_today": 6.99,
+      "msgs_today": 3,
+      "spend_7d": 3316.11,
+      "msgs_7d": 629,
+      "cost_per_msg_7d": 5.3
     },
     {
       "id": "120252913819210209",
@@ -697,11 +697,11 @@
       "name": "Real 25/8/2569 - ถูกเว้ย",
       "status": "ACTIVE",
       "daily_budget": 320.0,
-      "spend_today": 31.5,
-      "msgs_today": 9,
-      "spend_7d": 2564.71,
-      "msgs_7d": 457,
-      "cost_per_msg_7d": 5.6
+      "spend_today": 0.0,
+      "msgs_today": 0,
+      "spend_7d": 2109.74,
+      "msgs_7d": 368,
+      "cost_per_msg_7d": 5.7
     },
     {
       "id": "120253550250500247",
@@ -710,11 +710,11 @@
       "name": "STPRINT | Messages | Reel 944054261831560 | ฿200d | 2026-10-26",
       "status": "ACTIVE",
       "daily_budget": 240.0,
-      "spend_today": 156.61,
-      "msgs_today": 13,
-      "spend_7d": 1489.04,
-      "msgs_7d": 62,
-      "cost_per_msg_7d": 24.0
+      "spend_today": 11.36,
+      "msgs_today": 1,
+      "spend_7d": 1495.85,
+      "msgs_7d": 65,
+      "cost_per_msg_7d": 23.0
     },
     {
       "id": "120252661451280734",
@@ -723,11 +723,11 @@
       "name": "ปริ้นฉลาก8/10/2026",
       "status": "ACTIVE",
       "daily_budget": 204.0,
-      "spend_today": 161.95,
-      "msgs_today": 25,
-      "spend_7d": 1246.12,
-      "msgs_7d": 166,
-      "cost_per_msg_7d": 7.5
+      "spend_today": 5.95,
+      "msgs_today": 1,
+      "spend_7d": 1267.24,
+      "msgs_7d": 173,
+      "cost_per_msg_7d": 7.3
     },
     {
       "id": "120219902405220247",
@@ -736,11 +736,11 @@
       "name": "Reel",
       "status": "ACTIVE",
       "daily_budget": 144.0,
-      "spend_today": 113.28,
-      "msgs_today": 3,
-      "spend_7d": 909.98,
-      "msgs_7d": 33,
-      "cost_per_msg_7d": 27.6
+      "spend_today": 4.77,
+      "msgs_today": 0,
+      "spend_7d": 912.17,
+      "msgs_7d": 35,
+      "cost_per_msg_7d": 26.1
     },
     {
       "id": "120253725222150247",
@@ -750,10 +750,10 @@
       "status": "PAUSED",
       "daily_budget": 150.0,
       "spend_today": 0.0,
-      "msgs_today": 3,
-      "spend_7d": 1019.87,
-      "msgs_7d": 83,
-      "cost_per_msg_7d": 12.3
+      "msgs_today": 0,
+      "spend_7d": 875.44,
+      "msgs_7d": 66,
+      "cost_per_msg_7d": 13.3
     },
     {
       "id": "120254299732080209",
@@ -764,9 +764,9 @@
       "daily_budget": 150.0,
       "spend_today": 0.0,
       "msgs_today": 0,
-      "spend_7d": 342.35,
-      "msgs_7d": 8,
-      "cost_per_msg_7d": 42.8
+      "spend_7d": 165.49,
+      "msgs_7d": 5,
+      "cost_per_msg_7d": 33.1
     }
   ],
   "live_pages": [
@@ -775,72 +775,72 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 960.0,
-      "spend_today": 631.31,
-      "msgs_today": 57,
-      "spend_7d": 6891.59,
-      "msgs_7d": 710,
-      "spend_mtd": 26865.37,
-      "cost_per_msg_7d": 9.7
+      "spend_today": 42.97,
+      "msgs_today": 3,
+      "spend_7d": 6717.87,
+      "msgs_7d": 681,
+      "spend_mtd": 27038.47,
+      "cost_per_msg_7d": 9.9
     },
     {
       "channel": "เพจ ถูกดีจริง",
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 760.0,
-      "spend_today": 772.75,
-      "msgs_today": 104,
-      "spend_7d": 5510.14,
-      "msgs_7d": 775,
-      "spend_mtd": 21069.44,
-      "cost_per_msg_7d": 7.1
+      "spend_today": 27.45,
+      "msgs_today": 10,
+      "spend_7d": 5319.54,
+      "msgs_7d": 781,
+      "spend_mtd": 21290.46,
+      "cost_per_msg_7d": 6.8
     },
     {
       "channel": "เพจ โรงงาน25",
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 474.49,
-      "spend_today": 320.48,
-      "msgs_today": 72,
-      "spend_7d": 3446.01,
-      "msgs_7d": 644,
-      "spend_mtd": 11962.19,
-      "cost_per_msg_7d": 5.4
+      "spend_today": 6.99,
+      "msgs_today": 3,
+      "spend_7d": 3316.11,
+      "msgs_7d": 629,
+      "spend_mtd": 12016.02,
+      "cost_per_msg_7d": 5.3
     },
     {
       "channel": "เพจ ST",
       "active_campaigns": 2,
       "paused_campaigns": 0,
       "active_daily_budget": 384.0,
-      "spend_today": 269.89,
-      "msgs_today": 16,
-      "spend_7d": 2399.02,
-      "msgs_7d": 95,
-      "spend_mtd": 9080.14,
-      "cost_per_msg_7d": 25.3
+      "spend_today": 16.13,
+      "msgs_today": 1,
+      "spend_7d": 2408.02,
+      "msgs_7d": 100,
+      "spend_mtd": 9138.78,
+      "cost_per_msg_7d": 24.1
     },
     {
       "channel": "เพจ ถูกเว้ย25",
       "active_campaigns": 1,
       "paused_campaigns": 1,
       "active_daily_budget": 320.0,
-      "spend_today": 31.5,
-      "msgs_today": 9,
-      "spend_7d": 2907.06,
-      "msgs_7d": 465,
-      "spend_mtd": 13361.48,
-      "cost_per_msg_7d": 6.3
+      "spend_today": 0.0,
+      "msgs_today": 0,
+      "spend_7d": 2275.23,
+      "msgs_7d": 373,
+      "spend_mtd": 13361.9,
+      "cost_per_msg_7d": 6.1
     },
     {
       "channel": "ปริ้นฉลาก",
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 204.0,
-      "spend_today": 161.95,
-      "msgs_today": 25,
-      "spend_7d": 1246.12,
-      "msgs_7d": 166,
-      "spend_mtd": 4854.71,
-      "cost_per_msg_7d": 7.5
+      "spend_today": 5.95,
+      "msgs_today": 1,
+      "spend_7d": 1267.24,
+      "msgs_7d": 173,
+      "spend_mtd": 4898.27,
+      "cost_per_msg_7d": 7.3
     },
     {
       "channel": "พิมพ์สวยการพิมพ์",
@@ -848,11 +848,11 @@
       "paused_campaigns": 1,
       "active_daily_budget": 0.0,
       "spend_today": 0.0,
-      "msgs_today": 3,
-      "spend_7d": 1019.87,
-      "msgs_7d": 83,
+      "msgs_today": 0,
+      "spend_7d": 875.44,
+      "msgs_7d": 66,
       "spend_mtd": 2962.4,
-      "cost_per_msg_7d": 12.3
+      "cost_per_msg_7d": 13.3
     }
   ]
 }
