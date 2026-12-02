@@ -1779,10 +1779,7 @@
       "boost_pct": "+20%",
       "adjusted_budget": 384.0,
       "boost_date": "2026-11-27",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 2,
-      "auto_synced": true
+      "monthly_total": 0.0
     },
     "PLP": {
       "page": "PLP",
@@ -1790,10 +1787,7 @@
       "boost_pct": "10%",
       "adjusted_budget": 960.0,
       "boost_date": "2026-11-01",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 1,
-      "auto_synced": true
+      "monthly_total": 0.0
     },
     "ถูกดีจริง": {
       "page": "ถูกดีจริง",
@@ -1801,10 +1795,7 @@
       "boost_pct": "",
       "adjusted_budget": 760.0,
       "boost_date": "2026-10-29",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 1,
-      "auto_synced": true
+      "monthly_total": 0.0
     },
     "โรงงานสติ๊กเกอร์25": {
       "page": "โรงงานสติ๊กเกอร์25",
@@ -1812,10 +1803,7 @@
       "boost_pct": "20",
       "adjusted_budget": 474.49,
       "boost_date": "2026-11-17",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 1,
-      "auto_synced": true
+      "monthly_total": 0.0
     },
     "ถูกเว้ย25": {
       "page": "ถูกเว้ย25",
@@ -1823,10 +1811,7 @@
       "boost_pct": "-53%",
       "adjusted_budget": 150.0,
       "boost_date": "2026-12-02",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 1,
-      "auto_synced": true
+      "monthly_total": 0.0
     },
     "พิมพ์สวยการพิมพ์": {
       "page": "พิมพ์สวยการพิมพ์",
@@ -1834,10 +1819,7 @@
       "boost_pct": "PAUSED",
       "adjusted_budget": 0.0,
       "boost_date": "",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 0,
-      "auto_synced": true
+      "monthly_total": 0.0
     },
     "ฉลาก25": {
       "page": "ฉลาก25",
@@ -1853,10 +1835,7 @@
       "boost_pct": "20%",
       "adjusted_budget": 204.0,
       "boost_date": "2026-11-27",
-      "monthly_total": 0.0,
-      "meta_synced_at": "02/12/2026 10:45",
-      "meta_active_campaigns": 1,
-      "auto_synced": true
+      "monthly_total": 0.0
     }
   },
   "reorder_contacted": {}
