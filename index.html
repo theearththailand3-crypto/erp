@@ -1649,7 +1649,10 @@
   <div class="modal-backdrop" id="modalAdSpend">
     <div class="modal modal-lg" style="max-width:860px;">
       <div class="modal-header">
-        <h3>📣 ตั้งค่า/แก้ไขงบค่ายิงแอดโฆษณารายเพจ</h3>
+        <div>
+          <h3>📣 ตั้งค่า/แก้ไขงบค่ายิงแอดโฆษณารายเพจ</h3>
+          <div id="adSpendSyncStatus" style="font-size:12px;color:#059669;margin-top:2px;font-weight:600;">🔄 ซิงก์งบอัตโนมัติจาก Meta Ads ทุก 15 นาที</div>
+        </div>
         <button class="btn btn-outline btn-sm" onclick="closeModal('modalAdSpend')">✕ ปิด</button>
       </div>
       <div class="table-wrap">
@@ -1666,9 +1669,12 @@
           <tbody id="adSpendFormBody"></tbody>
         </table>
       </div>
-      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn btn-outline" onclick="closeModal('modalAdSpend')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveAdSpend()">💾 บันทึกงบค่าแอด</button>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-outline" id="btnSyncAdBudgetMeta" onclick="syncAdSpendFromMetaNow()">🔄 ดึงงบสดจาก Meta ตอนนี้</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="closeModal('modalAdSpend')">ยกเลิก</button>
+          <button class="btn btn-primary" onclick="saveAdSpend()">💾 บันทึกงบค่าแอด</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5461,7 +5467,7 @@
         <div class="kpi-card red">
           <div class="kpi-label">📣 งบค่ายิงแอดรวม/วัน (8 เพจ)</div>
           <div class="kpi-value">฿${fmtMoney(adDailyTotal)}/วัน</div>
-          <div class="kpi-sub">คลิกปุ่ม "แก้ไขงบค่ายิงแอด" เพื่อปรับงบ</div>
+          <div class="kpi-sub">🔄 ซิงก์อัตโนมัติจาก Meta Ads${(STATE.meta_ad_spend && STATE.meta_ad_spend.synced_at) ? ' • ' + esc(STATE.meta_ad_spend.synced_at) : ''}</div>
         </div>
       `;
 
@@ -6003,9 +6009,18 @@
         : ['STprint', 'PLP', 'ถูกดีจริง', 'โรงงานสติ๊กเกอร์25', 'ถูกเว้ย25', 'พิมพ์สวยการพิมพ์', 'ฉลาก25', 'ปริ้นฉลาก'].map(p => ({
             page: p, daily_budget: 0, boost_pct: '', adjusted_budget: 0, boost_date: ''
           }));
+      const syncEl = document.getElementById('adSpendSyncStatus');
+      if (syncEl) {
+        const syncedAt = (STATE.meta_ad_spend && STATE.meta_ad_spend.synced_at) || '';
+        syncEl.textContent = syncedAt
+          ? `🔄 ซิงก์งบอัตโนมัติจาก Meta Ads ทุก 15 นาที (อัปเดตล่าสุด: ${syncedAt})`
+          : '🔄 ซิงก์งบอัตโนมัติจาก Meta Ads ทุก 15 นาที';
+      }
       document.getElementById('adSpendFormBody').innerHTML = ads.map(a => {
         const daily = Number(a.daily_budget || 0);
-        const adj = Number(a.adjusted_budget || a.daily_budget || 0);
+        const adj = (a.adjusted_budget !== undefined && a.adjusted_budget !== null && a.adjusted_budget !== '')
+          ? Number(a.adjusted_budget)
+          : daily;
         const hasManualDiff = !a.boost_pct && adj !== daily ? ' data-manual-adj="1"' : '';
         return `
           <tr data-page="${esc(a.page)}">
@@ -6020,6 +6035,31 @@
       document.getElementById('modalAdSpend').classList.add('open');
     }
 
+    async function syncAdSpendFromMetaNow() {
+      const btn = document.getElementById('btnSyncAdBudgetMeta');
+      const oldTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังดึงงบสดจาก Meta...'; }
+      try {
+        const r = await fetch('/api/meta_ads/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const res = await r.json();
+        if (res.ok && res.state) {
+          STATE = res.state;
+          renderAll();
+          openAdSpendModal();
+        } else {
+          alert('ดึงงบจาก Meta ไม่สำเร็จ: ' + (res.error || 'unknown'));
+        }
+      } catch (e) {
+        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อดึงงบ Meta ได้ (โหมดออนไลน์จะอัปเดตอัตโนมัติทุก 15 นาที)');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt || '🔄 ดึงงบสดจาก Meta ตอนนี้'; }
+      }
+    }
+
     async function saveAdSpend() {
       const ads = [];
       document.querySelectorAll('#adSpendFormBody tr').forEach(tr => {
@@ -6029,7 +6069,7 @@
           page: tr.getAttribute('data-page'),
           daily_budget: daily,
           boost_pct: tr.querySelector('.ad-in-boost').value.trim(),
-          adjusted_budget: !isNaN(adjRaw) && adjRaw > 0 ? adjRaw : daily,
+          adjusted_budget: !isNaN(adjRaw) && adjRaw >= 0 ? adjRaw : daily,
           boost_date: tr.querySelector('.ad-in-date').value,
         });
       });
