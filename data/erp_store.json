@@ -1551,6 +1551,31 @@
       "status": "creditor",
       "payment_method": "โอนเงิน",
       "note": ""
+    },
+    {
+      "id": "exp-0183a49d",
+      "source": "manual",
+      "sheet_tab": "พ.ย.26",
+      "seq": "27",
+      "date": "2026-11-30",
+      "bill_date": "2026-11-30",
+      "doc_no": "27",
+      "tax_inv_date": "2026-11-30",
+      "tax_inv_no": "W-CS-30936-6911-10004133",
+      "tax_id": "0105548115897",
+      "branch": "สำนักงานใหญ่",
+      "vendor": "บริษัท แอดวานซ์ ไวร์เลส เน็ทเวอร์ค จำกัด",
+      "title": "ค่าบริการอินเทอร์เน็ต AIS",
+      "price_before_vat": 549.0,
+      "vat_7": 38.43,
+      "wht": 0.0,
+      "amount": 587.43,
+      "due_date": "",
+      "category": "ค่าน้ำ/ค่าไฟ/อินเทอร์เน็ต",
+      "paid_amount": 587.43,
+      "status": "paid",
+      "payment_method": "โอนเงิน",
+      "note": "เงินสดย่อย"
     }
   ],
   "stock_items": [
