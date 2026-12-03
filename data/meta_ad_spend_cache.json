@@ -1,6 +1,6 @@
 {
-  "synced_at": "03/12/2026 16:20",
-  "synced_ts": 1796289601.7929394,
+  "synced_at": "03/12/2026 16:36",
+  "synced_ts": 1796290593.7216525,
   "year": 2026,
   "year_th": 2569,
   "today": "2026-12-03",
@@ -149,7 +149,7 @@
         "h": 3171,
         "l": 2729,
         "c": 3171,
-        "t": 7755,
+        "t": 7817,
         "a": 2950,
         "d": 2,
         "p": true
@@ -271,7 +271,7 @@
         "h": 395,
         "l": 388,
         "c": 388,
-        "t": 985,
+        "t": 991,
         "a": 392,
         "d": 2,
         "p": true
@@ -393,7 +393,7 @@
         "h": 787,
         "l": 715,
         "c": 787,
-        "t": 2087,
+        "t": 2107,
         "a": 751,
         "d": 2,
         "p": true
@@ -470,7 +470,7 @@
         "h": 1042,
         "l": 583,
         "c": 1042,
-        "t": 2108,
+        "t": 2127,
         "a": 813,
         "d": 2,
         "p": true
@@ -565,7 +565,7 @@
         "h": 556,
         "l": 478,
         "c": 556,
-        "t": 1353,
+        "t": 1363,
         "a": 517,
         "d": 2,
         "p": true
@@ -642,7 +642,7 @@
         "h": 372,
         "l": 168,
         "c": 168,
-        "t": 649,
+        "t": 651,
         "a": 270,
         "d": 2,
         "p": true
@@ -692,7 +692,7 @@
         "h": 230,
         "l": 186,
         "c": 230,
-        "t": 573,
+        "t": 578,
         "a": 208,
         "d": 2,
         "p": true
@@ -722,7 +722,7 @@
       null
     ]
   },
-  "grand_total": 644578,
+  "grand_total": 644640,
   "live_campaigns": [
     {
       "id": "120239455647850748",
@@ -731,8 +731,8 @@
       "name": "Real_ PLP",
       "status": "ACTIVE",
       "daily_budget": 960.0,
-      "spend_today": 584.29,
-      "msgs_today": 48,
+      "spend_today": 603.98,
+      "msgs_today": 49,
       "spend_7d": 6353.61,
       "msgs_7d": 666,
       "cost_per_msg_7d": 9.5
@@ -744,8 +744,8 @@
       "name": "Realถูกดีจริง",
       "status": "ACTIVE",
       "daily_budget": 760.0,
-      "spend_today": 482.83,
-      "msgs_today": 73,
+      "spend_today": 501.75,
+      "msgs_today": 76,
       "spend_7d": 4938.53,
       "msgs_7d": 800,
       "cost_per_msg_7d": 6.2
@@ -757,9 +757,9 @@
       "name": "Realโรงงาน",
       "status": "ACTIVE",
       "daily_budget": 474.49,
-      "spend_today": 319.02,
-      "msgs_today": 59,
-      "spend_7d": 3061.11,
+      "spend_today": 328.89,
+      "msgs_today": 62,
+      "spend_7d": 3061.17,
       "msgs_7d": 650,
       "cost_per_msg_7d": 4.7
     },
@@ -770,7 +770,7 @@
       "name": "STPRINT | Messages | Reel 944054261831560 | ฿200d | 2026-10-26",
       "status": "ACTIVE",
       "daily_budget": 240.0,
-      "spend_today": 118.25,
+      "spend_today": 122.39,
       "msgs_today": 3,
       "spend_7d": 1678.15,
       "msgs_7d": 77,
@@ -783,8 +783,8 @@
       "name": "ปริ้นฉลาก8/10/2026",
       "status": "ACTIVE",
       "daily_budget": 204.0,
-      "spend_today": 157.59,
-      "msgs_today": 23,
+      "spend_today": 162.06,
+      "msgs_today": 24,
       "spend_7d": 1304.0,
       "msgs_7d": 184,
       "cost_per_msg_7d": 7.1
@@ -796,7 +796,7 @@
       "name": "Real 25/8/2569 - ถูกเว้ย",
       "status": "ACTIVE",
       "daily_budget": 150.0,
-      "spend_today": 109.49,
+      "spend_today": 111.42,
       "msgs_today": 1,
       "spend_7d": 1170.71,
       "msgs_7d": 207,
@@ -809,7 +809,7 @@
       "name": "Reel",
       "status": "ACTIVE",
       "daily_budget": 144.0,
-      "spend_today": 83.17,
+      "spend_today": 85.83,
       "msgs_today": 6,
       "spend_7d": 1007.41,
       "msgs_7d": 36,
@@ -835,11 +835,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 960.0,
-      "spend_today": 584.29,
-      "msgs_today": 48,
+      "spend_today": 603.98,
+      "msgs_today": 49,
       "spend_7d": 6353.61,
       "msgs_7d": 666,
-      "spend_mtd": 2087.1,
+      "spend_mtd": 2106.79,
       "cost_per_msg_7d": 9.5
     },
     {
@@ -847,11 +847,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 760.0,
-      "spend_today": 482.83,
-      "msgs_today": 73,
+      "spend_today": 501.75,
+      "msgs_today": 76,
       "spend_7d": 4938.53,
       "msgs_7d": 800,
-      "spend_mtd": 2108.01,
+      "spend_mtd": 2126.93,
       "cost_per_msg_7d": 6.2
     },
     {
@@ -859,11 +859,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 474.49,
-      "spend_today": 319.02,
-      "msgs_today": 59,
-      "spend_7d": 3061.11,
+      "spend_today": 328.89,
+      "msgs_today": 62,
+      "spend_7d": 3061.17,
       "msgs_7d": 650,
-      "spend_mtd": 1352.74,
+      "spend_mtd": 1362.67,
       "cost_per_msg_7d": 4.7
     },
     {
@@ -871,11 +871,11 @@
       "active_campaigns": 2,
       "paused_campaigns": 0,
       "active_daily_budget": 384.0,
-      "spend_today": 201.42,
+      "spend_today": 208.22,
       "msgs_today": 9,
       "spend_7d": 2685.56,
       "msgs_7d": 113,
-      "spend_mtd": 984.59,
+      "spend_mtd": 991.39,
       "cost_per_msg_7d": 23.8
     },
     {
@@ -883,11 +883,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 204.0,
-      "spend_today": 157.59,
-      "msgs_today": 23,
+      "spend_today": 162.06,
+      "msgs_today": 24,
       "spend_7d": 1304.0,
       "msgs_7d": 184,
-      "spend_mtd": 573.32,
+      "spend_mtd": 577.79,
       "cost_per_msg_7d": 7.1
     },
     {
@@ -895,11 +895,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 150.0,
-      "spend_today": 109.49,
+      "spend_today": 111.42,
       "msgs_today": 1,
       "spend_7d": 1170.71,
       "msgs_7d": 207,
-      "spend_mtd": 649.42,
+      "spend_mtd": 651.35,
       "cost_per_msg_7d": 5.7
     },
     {
