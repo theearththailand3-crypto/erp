@@ -43,7 +43,7 @@ XLSX_CACHE_PATH = DATA_DIR / "latest_sheet.xlsx"
 META_ADS_CACHE_PATH = DATA_DIR / "meta_ad_spend_cache.json"
 META_ACCOUNTS_CONFIG_PATH = DATA_DIR / "meta_accounts_config.json"
 META_ADS_STUDIO_DB = Path(os.environ.get("META_ADS_STUDIO_DB", r"d:\ยิง AD AuTo\backend\data\ads_studio.db"))
-META_ADS_SYNC_INTERVAL_SEC = 10800  # 3 hours auto-refresh
+META_ADS_SYNC_INTERVAL_SEC = 900  # 15 minutes auto-refresh from live Meta Ads
 
 MYORDER_TEAM_ID = "62e0f2acb2da9100180e480f"
 MYORDER_OM_BASE = "https://mod-om-gateway.myorder.ai"
@@ -399,12 +399,22 @@ def _load_store() -> dict[str, Any]:
         return default_store
 
 
-def _save_store(data: dict[str, Any]) -> None:
-    STORE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    try:
-        _publish_cloud_state_async()
-    except Exception:
-        pass
+def _save_store(data: dict[str, Any], sync_cloud: bool = True) -> None:
+    if sync_cloud or not data.get("updated_ts"):
+        data["updated_ts"] = int(time.time() * 1000)
+        data["updated_at"] = dt.datetime.now(BKK).strftime("%Y-%m-%d %H:%M:%S")
+    tmp_path = STORE_PATH.with_suffix(".tmp")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp_path.replace(STORE_PATH)
+    if sync_cloud:
+        try:
+            _sync_store_with_cloud_worker_async(force_push=True)
+        except Exception:
+            pass
+        try:
+            _publish_cloud_state_async()
+        except Exception:
+            pass
 
 
 def _norm_date(v: Any, fallback_month: int = 10, fallback_year: int = 2026) -> str | None:
@@ -1810,6 +1820,90 @@ def get_cached_meta_ad_spend() -> dict[str, Any]:
     return _empty_meta_ad_spend()
 
 
+META_CHANNEL_TO_ERP_AD_PAGE: dict[str, str] = {
+    "เพจ ST": "STprint",
+    "เพจ PLP": "PLP",
+    "เพจ ถูกดีจริง": "ถูกดีจริง",
+    "เพจ โรงงาน25": "โรงงานสติ๊กเกอร์25",
+    "เพจ ถูกเว้ย25": "ถูกเว้ย25",
+    "พิมพ์สวยการพิมพ์": "พิมพ์สวยการพิมพ์",
+    "เพจ ฉลาก25": "ฉลาก25",
+    "ปริ้นฉลาก": "ปริ้นฉลาก",
+}
+
+
+def _auto_sync_ad_spend_overrides_from_meta(
+    live_pages: list[dict[str, Any]],
+    synced_at: str,
+    today_str: str,
+) -> bool:
+    """Auto-sync ERP daily ad budget table (`ad_spend_overrides`) from live Meta active campaign budgets."""
+    if not live_pages:
+        return False
+    live_map: dict[str, tuple[float, int]] = {}
+    for lp in live_pages:
+        ch = str(lp.get("channel") or "").strip()
+        erp_page = META_CHANNEL_TO_ERP_AD_PAGE.get(ch)
+        if not erp_page:
+            continue
+        live_map[erp_page] = (
+            round(float(lp.get("active_daily_budget") or 0.0), 2),
+            int(lp.get("active_campaigns") or 0),
+        )
+    if not live_map:
+        return False
+
+    changed = False
+    with _LOCK:
+        store = _load_store()
+        ad_ov = store.setdefault("ad_spend_overrides", {})
+        for erp_page, (new_bud, active_cnt) in live_map.items():
+            cur = dict(ad_ov.get(erp_page) or {"page": erp_page})
+            cur_base = float(cur.get("daily_budget") or 0.0)
+            cur_adj_raw = cur.get("adjusted_budget")
+            prev_adj = float(cur_adj_raw) if cur_adj_raw is not None else cur_base
+            # If previous record stored daily_budget>0 with adjusted_budget=0 unintentionally, treat prev_adj cleanly
+            if prev_adj == 0.0 and cur_base > 0.0 and str(cur.get("boost_pct") or "").upper() != "PAUSED":
+                prev_adj = cur_base
+
+            if abs(new_bud - prev_adj) >= 0.5:
+                if new_bud <= 0.0:
+                    cur["daily_budget"] = 0.0
+                    cur["boost_pct"] = "PAUSED"
+                    cur["adjusted_budget"] = 0.0
+                    cur["boost_date"] = today_str
+                elif prev_adj <= 0.0:
+                    cur["daily_budget"] = new_bud
+                    cur["boost_pct"] = "ACTIVE"
+                    cur["adjusted_budget"] = new_bud
+                    cur["boost_date"] = today_str
+                else:
+                    pct = round((new_bud - prev_adj) / prev_adj * 100.0)
+                    if abs(pct) >= 1:
+                        cur["daily_budget"] = round(prev_adj, 2)
+                        cur["boost_pct"] = f"+{pct}%" if pct > 0 else f"{pct}%"
+                        cur["adjusted_budget"] = new_bud
+                        cur["boost_date"] = today_str
+                    else:
+                        # Minor <1% rounding alignment (e.g. 761.87 -> 760.00): keep original boost_date
+                        if not str(cur.get("boost_pct") or "").strip():
+                            cur["daily_budget"] = new_bud
+                        cur["adjusted_budget"] = new_bud
+                changed = True
+
+            if cur.get("meta_synced_at") != synced_at or cur.get("meta_active_campaigns") != active_cnt:
+                cur["meta_synced_at"] = synced_at
+                cur["meta_active_campaigns"] = active_cnt
+                cur["auto_synced"] = True
+                changed = True
+            cur["page"] = erp_page
+            ad_ov[erp_page] = cur
+
+        if changed:
+            _save_store(store)
+    return changed
+
+
 def sync_meta_ad_spend(year: int | None = None, force: bool = False) -> dict[str, Any]:
     """Pull daily Meta Marketing API spend across all managed ad accounts and aggregate monthly OHLC + totals per Page."""
     import sqlite3
@@ -2140,6 +2234,10 @@ def sync_meta_ad_spend(year: int | None = None, force: bool = False) -> dict[str
         tmp_path = META_ADS_CACHE_PATH.with_suffix(".tmp")
         tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp_path.replace(META_ADS_CACHE_PATH)
+        try:
+            _auto_sync_ad_spend_overrides_from_meta(live_pages, payload["synced_at"], today_str)
+        except Exception:
+            pass
         return payload
     except Exception as e:
         return cached if cached.get("series") else _empty_meta_ad_spend(f"ดึงค่าแอด Meta ไม่สำเร็จ ({e})")
@@ -2912,6 +3010,61 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 _PUBLIC_TUNNEL_URL = ""
 PERMANENT_GATEWAY_URL = "https://theearththailand3-crypto.github.io/erp/"
+CLOUD_WORKER_URL = os.environ.get("STPRINT_CLOUD_WORKER_URL", "https://stprint-erp-cloud.toomhewa123.workers.dev").rstrip("/")
+_WORKER_SYNC_LOCK = threading.Lock()
+
+
+def _sync_store_with_cloud_worker(force_push: bool = False) -> None:
+    if not CLOUD_WORKER_URL:
+        return
+    if not _WORKER_SYNC_LOCK.acquire(blocking=False):
+        return
+    try:
+        with _LOCK:
+            local_store = _load_store()
+        local_ts = int(local_store.get("updated_ts") or 0)
+        meta_cfg = None
+        if META_ACCOUNTS_CONFIG_PATH.exists():
+            try:
+                meta_cfg = json.loads(META_ACCOUNTS_CONFIG_PATH.read_text(encoding="utf-8"))
+            except Exception:
+                meta_cfg = None
+        payload: dict[str, Any] = {
+            "store": local_store,
+            "updated_ts": local_ts,
+            "force_push": bool(force_push),
+        }
+        if meta_cfg:
+            payload["meta_accounts_config"] = meta_cfg
+        req = urllib.request.Request(
+            f"{CLOUD_WORKER_URL}/api/store/sync",
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "stprint-erp-pc/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+        if res.get("ok") and res.get("action") == "pull" and isinstance(res.get("store"), dict):
+            cloud_store = res["store"]
+            cloud_ts = int(res.get("store_updated_ts") or cloud_store.get("updated_ts") or 0)
+            if cloud_ts > local_ts:
+                with _LOCK:
+                    merged = _load_store()
+                    if cloud_ts > int(merged.get("updated_ts") or 0):
+                        merged.update(cloud_store)
+                        merged["updated_ts"] = cloud_ts
+                        _save_store(merged, sync_cloud=False)
+    except Exception:
+        pass
+    finally:
+        _WORKER_SYNC_LOCK.release()
+
+
+def _sync_store_with_cloud_worker_async(force_push: bool = False) -> None:
+    threading.Thread(target=_sync_store_with_cloud_worker, args=(force_push,), daemon=True).start()
 
 
 def _get_lan_ip() -> str:
@@ -3019,6 +3172,10 @@ def _publish_cloud_state() -> None:
     if not _CLOUD_SYNC_LOCK.acquire(blocking=False):
         return
     try:
+        try:
+            _sync_store_with_cloud_worker(force_push=False)
+        except Exception:
+            pass
         b64_str = build_compact_cloud_state_b64()
         (DATA_DIR / "cloud_state.b64").write_text(b64_str, encoding="ascii")
         _github_put_file("cloud_state.b64", b64_str.encode("ascii"), "Sync cloud_state.b64")
@@ -3118,6 +3275,10 @@ def _start_cloudflare_tunnel() -> None:
 
 def _auto_sync_loop() -> None:
     try:
+        _sync_store_with_cloud_worker(force_push=False)
+    except Exception:
+        pass
+    try:
         sync_from_google_sheet(all_months=False)
     except Exception:
         pass
@@ -3171,6 +3332,10 @@ def _auto_sync_loop() -> None:
 
 def main() -> None:
     if "--cloud-build" in sys.argv:
+        try:
+            _sync_store_with_cloud_worker(force_push=False)
+        except Exception as e:
+            print("cloud worker store sync err:", e)
         try:
             sync_from_google_sheet(all_months=False)
         except Exception as e:
