@@ -32,5 +32,9 @@ jobs:
         run: |
           git config user.name "ST Print Cloud Bot"
           git config user.email "bot@stprint.org"
-          git add cloud_state.b64 data/meta_ad_spend_cache.json
-          git diff --staged --quiet || (git commit -m "Auto-sync cloud_state.b64 [skip ci]" && git push)
+          git add cloud_state.b64 data/meta_ad_spend_cache.json data/erp_store.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-sync cloud_state.b64"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
