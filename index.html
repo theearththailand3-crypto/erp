@@ -1712,11 +1712,26 @@
   </div>
 
   <script>
-    // ==================== HYBRID CLOUD 24/7 + LIVE SERVER ENGINE ====================
+    // ==================== HYBRID CLOUD 24/7 + REAL-TIME CLOUDFLARE WORKER ENGINE ====================
     const _NATIVE_FETCH = window.fetch.bind(window);
     const _IS_CLOUD_HOST = location.hostname.endsWith('github.io');
+    const _CLOUD_WORKER_BASE = 'https://stprint-erp-cloud.toomhewa123.workers.dev';
+    const _CLOUD_ADMIN_PAGES = ['STprint', 'PLP', 'โรงงานสติ๊กเกอร์25', 'ถูกดีจริง', 'ถูกเว้ย25', 'ฉลาก25', 'พิมพ์สวย', 'ปริ้นฉลาก'];
+    const _CLOUD_ADMIN_NAMES = ['จูน', 'เอม', 'ปอนด์', 'มาย'];
     let _LIVE_API_BASE = '';
     let _CLOUD_MODE_ACTIVE = _IS_CLOUD_HOST;
+    let _CLOUD_BASE_STATE = null;
+    let _CLOUD_LAST_DELTA = null;
+    let _CLOUD_LAST_STORE = null;
+    let _LAST_CLOUD_SYNCED_AT = '';
+    let _LAST_CLOUD_STORE_TS = 0;
+
+    function _formatSyncStatusLine(syncedAt) {
+      const ts = syncedAt || '-';
+      if (!_IS_CLOUD_HOST) return `✅ ซิงก์ชีตล่าสุด: ${ts}`;
+      if (_LIVE_API_BASE) return `✅ ซิงก์ชีตล่าสุด: ${ts} • 🟢 เชื่อมเซิร์ฟเวอร์ + Cloud 24 ชม.`;
+      return `✅ ซิงก์ชีตล่าสุด: ${ts} • ⚡ Cloud เรียลไทม์ 24 ชม. (แม้ปิดคอม)`;
+    }
 
     function _hydrateCustomerOrders(st) {
       if (!st || !Array.isArray(st.customers) || !Array.isArray(st.orders)) return st;
@@ -1746,6 +1761,603 @@
       try {
         localStorage.setItem('st_erp_offline_queue', JSON.stringify(q));
       } catch (e) {}
+    }
+
+    function _bkkDateIsoJs() {
+      try {
+        return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function _inferSheetTabJs(dateIso) {
+      const m = /^(\d{4})-(\d{2})/.exec(String(dateIso || ''));
+      if (!m) return '';
+      const thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const idx = parseInt(m[2], 10) - 1;
+      return (idx >= 0 && idx < 12) ? `${thMonths[idx]}${m[1].slice(-2)}` : '';
+    }
+
+    function _normalizeExpenseJs(rec) {
+      const r = { ...(rec || {}) };
+      const billDate = String(r.bill_date || r.date || '').trim();
+      const acctDate = String(r.date || billDate).trim();
+      const beforeVat = Number(r.price_before_vat || 0) || 0;
+      const vat7 = Number(r.vat_7 || 0) || 0;
+      const wht = Number(r.wht || 0) || 0;
+      let amt = Number(r.amount || 0) || 0;
+      let normBefore = beforeVat;
+      if (normBefore <= 0 && amt > 0 && vat7 === 0 && wht === 0) normBefore = amt;
+      if (amt <= 0 && (normBefore > 0 || vat7 > 0 || wht > 0)) amt = Math.max(0, normBefore + vat7 - wht);
+      const status = String(r.status || 'paid').trim() || 'paid';
+      let paidAmt = Number(r.paid_amount || 0) || 0;
+      if (status === 'paid') paidAmt = amt;
+      else if (status === 'creditor') paidAmt = 0;
+      const id = String(r.id || '').trim();
+      const source = String(r.source || (id.startsWith('exp-gs-') ? 'gsheet' : 'manual'));
+      return {
+        ...r,
+        id,
+        source,
+        sheet_tab: String(r.sheet_tab || '').trim() || _inferSheetTabJs(billDate || acctDate),
+        seq: String(r.seq ?? '').trim(),
+        date: acctDate || billDate,
+        bill_date: billDate || acctDate,
+        doc_no: String(r.doc_no ?? '').trim(),
+        tax_inv_date: String(r.tax_inv_date ?? '').trim(),
+        tax_inv_no: String(r.tax_inv_no ?? '').trim(),
+        tax_id: String(r.tax_id ?? '').trim(),
+        branch: String(r.branch ?? '').trim(),
+        category: String(r.category || 'อื่นๆ').trim() || 'อื่นๆ',
+        title: String(r.title ?? '').trim(),
+        vendor: String(r.vendor ?? '').trim(),
+        due_date: String(r.due_date ?? '').trim(),
+        status,
+        price_before_vat: Math.round(normBefore * 100) / 100,
+        vat_7: Math.round(vat7 * 100) / 100,
+        wht: Math.round(wht * 100) / 100,
+        amount: Math.round(amt * 100) / 100,
+        paid_amount: Math.round(paidAmt * 100) / 100,
+        payment_method: String(r.payment_method || r.method || 'โอนเงิน').trim() || 'โอนเงิน',
+        note: String(r.note ?? '').trim(),
+      };
+    }
+
+    function _mapSalesToAdminJs(salesStr) {
+      const s = String(salesStr || '').trim();
+      if (s.includes('จูน')) return 'จูน';
+      if (s.includes('เอม')) return 'เอม';
+      if (s.includes('ปอนด์')) return 'ปอนด์';
+      if (s.includes('มาย') || s.includes('มิ้น') || s.includes('ยีน') || s.includes('ST')) return 'มาย';
+      return s ? 'จูน' : '';
+    }
+
+    function _mapChannelToPageJs(channelStr) {
+      const ch = String(channelStr || '').trim().toLowerCase();
+      if (!ch) return '';
+      if (ch.includes('st') || ch.includes('มาย')) return 'STprint';
+      if (ch.includes('plp')) return 'PLP';
+      if (ch.includes('โรงงาน')) return 'โรงงานสติ๊กเกอร์25';
+      if (ch.includes('ถูกดีจริง')) return 'ถูกดีจริง';
+      if (ch.includes('ถูกเว้ย')) return 'ถูกเว้ย25';
+      if (ch.includes('ฉลาก25')) return 'ฉลาก25';
+      if (ch.includes('พิมพ์สวย')) return 'พิมพ์สวย';
+      if (ch.includes('ปริ้นฉลาก')) return 'ปริ้นฉลาก';
+      return 'STprint';
+    }
+
+    function _recomputeDerivedState(st, cloudStore, baseAdminBoard) {
+      if (!st) return st;
+      const orders = Array.isArray(st.orders) ? st.orders : [];
+
+      // 1. Recompute material breakdown & stock items
+      const matSheetsUsed = {};
+      let primaryOrdersCount = 0;
+      for (const o of orders) {
+        if (!o.is_sub_row && (Number(o.total_amt || 0) > 0 || Number(o.total_sheets || 0) > 0)) {
+          primaryOrdersCount += 1;
+        }
+        const mat = String(o.material || '').trim();
+        const sh = Number(o.total_sheets || 0) || 0;
+        if (mat && sh > 0) {
+          matSheetsUsed[mat] = (matSheetsUsed[mat] || 0) + sh;
+        }
+      }
+      st.material_breakdown = matSheetsUsed;
+
+      const movements = Array.isArray(st.stock_movements) ? st.stock_movements : [];
+      const movByItem = {};
+      for (const m of movements) {
+        const iid = String(m.item_id || '');
+        const mtype = String(m.type || 'in');
+        const qty = Number(m.qty || 0) || 0;
+        if (!movByItem[iid]) movByItem[iid] = { in: 0, out: 0 };
+        if (mtype === 'in') movByItem[iid].in += qty;
+        else movByItem[iid].out += qty;
+      }
+
+      st.stock_items = (Array.isArray(st.stock_items) ? st.stock_items : []).map(item => {
+        const ic = { ...item };
+        const initQ = Number(ic.initial_qty || 0) || 0;
+        const mv = movByItem[ic.id] || { in: 0, out: 0 };
+        let autoUsed = 0;
+        for (const mm of (ic.material_match || [])) {
+          if (mm === '__ORDER_COUNT__') autoUsed += primaryOrdersCount;
+          else autoUsed += Number(matSheetsUsed[mm] || 0);
+        }
+        const totalOut = autoUsed + mv.out;
+        const remain = initQ + mv.in - totalOut;
+        ic.stock_in_added = mv.in;
+        ic.manual_out = mv.out;
+        ic.auto_used_from_orders = autoUsed;
+        ic.total_used = totalOut;
+        ic.remaining_qty = remain;
+        ic.low_stock = remain <= (Number(ic.min_qty || 0) || 0);
+        return ic;
+      });
+
+      // 2. Rebuild Customer CRM aggregation (matching server.py:build_full_state)
+      const custMap = new Map();
+      for (const o of orders) {
+        const ckey = o.customer_key || 'unknown';
+        if (ckey === 'unknown' && !o.fb) continue;
+        const oChRaw = String(o.channel || '').trim().replace(/ู+/g, 'ู');
+        const oCh = oChRaw ? oChRaw.replace(/^LINE\s+/, 'Line ') : '';
+        const oDate = String(o.date || '');
+        const oJob = String(o.job || '').trim();
+        const oSize = String(o.size || '').trim();
+        let c = custMap.get(ckey);
+        if (!c) {
+          c = {
+            customer_key: ckey,
+            fb: o.fb || o.recipient || 'ไม่ระบุชื่อ',
+            recipient: o.recipient || '',
+            phone: o.phone || '',
+            address: o.address || '',
+            channel: oCh,
+            sales: o.sales || '',
+            order_count: 0,
+            design_count: 0,
+            total_deposit: 0,
+            total_full: 0,
+            total_spent: 0,
+            total_sheets: 0,
+            last_order_date: '',
+            last_job: oJob,
+            last_size: oSize,
+            orders: [],
+          };
+          custMap.set(ckey, c);
+        }
+        if (o.fb && (!c.fb || c.fb === 'ไม่ระบุชื่อ')) c.fb = o.fb;
+        if (o.recipient && !c.recipient) c.recipient = o.recipient;
+        if (o.phone && !c.phone) c.phone = o.phone;
+        if (o.address && !c.address) c.address = o.address;
+        if (oCh && !c.channel) c.channel = oCh;
+        if (!o.is_sub_row) c.order_count += 1;
+        c.design_count += 1;
+        c.total_deposit += Number(o.dep_amt || 0) || 0;
+        c.total_full += Number(o.full_amt || 0) || 0;
+        c.total_spent += Number(o.total_amt || 0) || 0;
+        c.total_sheets += Number(o.total_sheets || 0) || 0;
+        if (oDate > c.last_order_date) {
+          c.last_order_date = oDate;
+          if (oCh) c.channel = oCh;
+          if (oJob) c.last_job = oJob;
+          if (oSize) c.last_size = oSize;
+        } else if (oDate === c.last_order_date) {
+          if (oJob && !c.last_job) c.last_job = oJob;
+          if (oSize && !c.last_size) c.last_size = oSize;
+        } else if (oJob && !c.last_job) {
+          c.last_job = oJob;
+        }
+        c.orders.push(o);
+      }
+      st.customers = Array.from(custMap.values()).sort((a, b) => {
+        if (b.last_order_date !== a.last_order_date) return b.last_order_date.localeCompare(a.last_order_date);
+        return (b.total_spent || 0) - (a.total_spent || 0);
+      });
+
+      // 3. Rebuild Admin Board (matching server.py:build_admin_board_state)
+      const prevBoard = baseAdminBoard || st.admin_board || {};
+      const pages = Array.isArray(prevBoard.pages) && prevBoard.pages.length ? prevBoard.pages : _CLOUD_ADMIN_PAGES;
+      const admins = Array.isArray(prevBoard.admins) && prevBoard.admins.length ? prevBoard.admins : _CLOUD_ADMIN_NAMES;
+      const daysMap = {};
+
+      const ensureDayCell = (dStr, adm, pg) => {
+        if (!daysMap[dStr]) daysMap[dStr] = { date: dStr, admins: {} };
+        if (!daysMap[dStr].admins[adm]) {
+          daysMap[dStr].admins[adm] = {};
+          for (const p of pages) {
+            daysMap[dStr].admins[adm][p] = { print_amt: 0, print_cust: 0, dep_amt: 0, dep_cust: 0 };
+          }
+        }
+        if (!daysMap[dStr].admins[adm][pg]) {
+          daysMap[dStr].admins[adm][pg] = { print_amt: 0, print_cust: 0, dep_amt: 0, dep_cust: 0 };
+        }
+        return daysMap[dStr].admins[adm][pg];
+      };
+
+      for (const o of orders) {
+        const fAmt = Number(o.full_amt || 0) || 0;
+        const dAmt = Number(o.dep_amt || 0) || 0;
+        if (fAmt <= 0 && dAmt <= 0) continue;
+        const admDefault = _mapSalesToAdminJs(o.sales) || 'จูน';
+        const admDep = _mapSalesToAdminJs(o.dep_sales || o.sales) || admDefault;
+        const admFull = _mapSalesToAdminJs(o.full_sales || o.sales) || admDefault;
+        const pg = _mapChannelToPageJs(o.channel) || 'STprint';
+        const isSub = Boolean(o.is_sub_row);
+        const fDate = String(o.full_date || o.date || '').slice(0, 10);
+        const dDate = String(o.dep_date || o.date || '').slice(0, 10);
+
+        if (fAmt > 0 && fDate) {
+          const cell = ensureDayCell(fDate, admFull, pg);
+          cell.print_amt = Math.round((cell.print_amt + fAmt) * 100) / 100;
+          if (!isSub) cell.print_cust += 1;
+        }
+        if (dAmt > 0 && dDate) {
+          const cell = ensureDayCell(dDate, admDep, pg);
+          cell.dep_amt = Math.round((cell.dep_amt + dAmt) * 100) / 100;
+          if (!isSub) cell.dep_cust += 1;
+        }
+      }
+
+      const dailyOverrides = (cloudStore && cloudStore.admin_daily_overrides) || {};
+      for (const [dStr, admMap] of Object.entries(dailyOverrides)) {
+        for (const [adm, pagesOv] of Object.entries(admMap || {})) {
+          for (const [pName, vals] of Object.entries(pagesOv || {})) {
+            const cell = ensureDayCell(dStr, adm, pName);
+            cell.print_amt = Number(vals.print_amt || 0) || 0;
+            cell.print_cust = Math.trunc(Number(vals.print_cust || 0) || 0);
+            cell.dep_amt = Number(vals.dep_amt || 0) || 0;
+            cell.dep_cust = Math.trunc(Number(vals.dep_cust || 0) || 0);
+          }
+        }
+      }
+
+      const dailyList = [];
+      const adminTotals = {};
+      const pageTotals = {};
+      for (const a of admins) adminTotals[a] = { print_amt: 0, print_cust: 0, dep_amt: 0, dep_cust: 0, total_amt: 0 };
+      for (const p of pages) pageTotals[p] = { print_amt: 0, print_cust: 0, dep_amt: 0, dep_cust: 0, total_amt: 0 };
+
+      let prevClose = 0;
+      for (const dStr of Object.keys(daysMap).sort()) {
+        const adminsData = daysMap[dStr].admins || {};
+        const byAdmin = {};
+        const byPage = {};
+        for (const p of pages) byPage[p] = { print_amt: 0, print_cust: 0, dep_amt: 0, dep_cust: 0, total_amt: 0 };
+        let dayPrint = 0, dayDep = 0, dayPrintCust = 0, dayDepCust = 0;
+
+        for (const adm of admins) {
+          const pMap = adminsData[adm] || {};
+          let ap = 0, apc = 0, ad = 0, adc = 0;
+          for (const pName of pages) {
+            const cv = pMap[pName] || {};
+            const pa = Number(cv.print_amt || 0) || 0;
+            const pc = Math.trunc(Number(cv.print_cust || 0) || 0);
+            const da = Number(cv.dep_amt || 0) || 0;
+            const dc = Math.trunc(Number(cv.dep_cust || 0) || 0);
+            ap += pa; apc += pc; ad += da; adc += dc;
+            byPage[pName].print_amt += pa;
+            byPage[pName].print_cust += pc;
+            byPage[pName].dep_amt += da;
+            byPage[pName].dep_cust += dc;
+            byPage[pName].total_amt += pa + da;
+            pageTotals[pName].print_amt += pa;
+            pageTotals[pName].print_cust += pc;
+            pageTotals[pName].dep_amt += da;
+            pageTotals[pName].dep_cust += dc;
+            pageTotals[pName].total_amt += pa + da;
+          }
+          const aTot = ap + ad;
+          byAdmin[adm] = { print_amt: ap, print_cust: apc, dep_amt: ad, dep_cust: adc, total_amt: aTot, pages: pMap };
+          adminTotals[adm].print_amt += ap;
+          adminTotals[adm].print_cust += apc;
+          adminTotals[adm].dep_amt += ad;
+          adminTotals[adm].dep_cust += adc;
+          adminTotals[adm].total_amt += aTot;
+          dayPrint += ap; dayDep += ad; dayPrintCust += apc; dayDepCust += adc;
+        }
+
+        const dayTotal = dayPrint + dayDep;
+        const openV = prevClose > 0 ? prevClose : (dayTotal > 0 ? dayPrint : 0);
+        const closeV = dayTotal;
+        const highV = Math.max(openV, closeV) + (dayTotal > 0 ? dayDep : 0);
+        const lowV = dayTotal > 0 ? Math.min(openV, closeV, dayPrint) : 0;
+        const bullish = closeV >= openV;
+        if (dayTotal > 0) prevClose = closeV;
+
+        dailyList.push({
+          date: dStr,
+          print_amt: dayPrint,
+          print_cust: dayPrintCust,
+          dep_amt: dayDep,
+          dep_cust: dayDepCust,
+          total_amt: dayTotal,
+          open: openV,
+          close: closeV,
+          high: highV,
+          low: lowV,
+          bullish,
+          by_admin: byAdmin,
+          by_page: byPage,
+        });
+      }
+
+      // Ad spend list with overrides
+      let adSpendList = Array.isArray(prevBoard.ad_spend) && prevBoard.ad_spend.length
+        ? prevBoard.ad_spend.map(x => ({ ...x }))
+        : pages.map(p => ({ page: p, daily_budget: 0, boost_pct: '', adjusted_budget: 0, boost_date: '', monthly_total: 0 }));
+
+      const rawAdOv = (cloudStore && cloudStore.ad_spend_overrides) || {};
+      const adOverrides = {};
+      for (const [rk, rv] of Object.entries(rawAdOv)) {
+        const nk = String(rk || '').replace(/ู+/g, 'ู').trim();
+        if (!nk || !rv || typeof rv !== 'object') continue;
+        if (!adOverrides[nk] || rk === nk) adOverrides[nk] = { ...rv, page: nk };
+      }
+
+      const todayIso = _bkkDateIsoJs();
+      const curYm = todayIso.slice(0, 7);
+      const todayDay = parseInt(todayIso.slice(8, 10), 10) || 1;
+      let activeDates = dailyList.filter(d => d.total_amt > 0 && String(d.date || '').startsWith(curYm)).map(d => d.date);
+      if (!activeDates.length) {
+        activeDates = Array.from({ length: todayDay }, (_, i) => `${curYm}-${String(i + 1).padStart(2, '0')}`);
+      }
+
+      const seenAdPages = new Set();
+      const dedupAdSpend = [];
+      for (const item of adSpendList) {
+        const pKey = String(item.page || '').replace(/ู+/g, 'ู').trim();
+        if (!pKey || seenAdPages.has(pKey)) continue;
+        item.page = pKey;
+        seenAdPages.add(pKey);
+        let ov = adOverrides[pKey];
+        if (!ov && pKey === 'พิมพ์สวยการพิมพ์') ov = adOverrides['พิมพ์สวย'];
+        else if (!ov && pKey === 'พิมพ์สวย') ov = adOverrides['พิมพ์สวยการพิมพ์'];
+        if (ov) {
+          Object.assign(item, ov);
+          item.page = pKey;
+        }
+        if (ov || !item.monthly_total) {
+          const baseB = Number(item.daily_budget || 0) || 0;
+          const adjB = Number(item.adjusted_budget || baseB) || 0;
+          const bDate = String(item.boost_date || '').trim();
+          let totAd = 0;
+          for (const dS of activeDates) totAd += (bDate && dS >= bDate) ? adjB : baseB;
+          item.monthly_total = Math.round(totAd * 100) / 100;
+        }
+        dedupAdSpend.push(item);
+      }
+      for (const [pKey, ov] of Object.entries(adOverrides)) {
+        const dupPretty = (pKey === 'พิมพ์สวย' || pKey === 'พิมพ์สวยการพิมพ์') && (seenAdPages.has('พิมพ์สวย') || seenAdPages.has('พิมพ์สวยการพิมพ์'));
+        if (!seenAdPages.has(pKey) && !dupPretty) {
+          const item = { ...ov, page: pKey };
+          const baseB = Number(item.daily_budget || 0) || 0;
+          const adjB = Number(item.adjusted_budget || baseB) || 0;
+          const bDate = String(item.boost_date || '').trim();
+          let totAd = 0;
+          for (const dS of activeDates) totAd += (bDate && dS >= bDate) ? adjB : baseB;
+          item.monthly_total = Math.round(totAd * 100) / 100;
+          seenAdPages.add(pKey);
+          dedupAdSpend.push(item);
+        }
+      }
+
+      st.admin_board = {
+        synced_at: prevBoard.synced_at || '',
+        sheet_id: prevBoard.sheet_id || '',
+        pages,
+        admins,
+        daily: dailyList,
+        admin_totals: adminTotals,
+        page_totals: pageTotals,
+        ad_spend: dedupAdSpend,
+      };
+      return st;
+    }
+
+    function _mergeCloudDeltaAndStore(baseState, delta, cloudStore) {
+      const base = baseState || {};
+      const merged = {
+        ...base,
+        expense_sheet_info: { ...(base.expense_sheet_info || { synced_at: '', tabs: [] }) },
+        myorder_info: { ...(base.myorder_info || { synced_at: '', total_orders: 0, matched_count: 0 }) },
+      };
+
+      const orderOverrides = (cloudStore && cloudStore.order_overrides) || {};
+
+      // 1. Orders: preserve MyOrder shipping fields by order.id, replace sheets present in delta.order_sheets
+      const baseOrders = Array.isArray(base.orders) ? base.orders : [];
+      const baseOrderById = new Map();
+      for (const bo of baseOrders) baseOrderById.set(bo.id, bo);
+
+      const deltaOrderSheets = new Set((delta && Array.isArray(delta.order_sheets)) ? delta.order_sheets : []);
+      const applyOrderOv = (oc) => {
+        const ov = orderOverrides[oc.id];
+        if (!ov) return oc;
+        if (ov.shipping_status) oc.shipping_status = ov.shipping_status;
+        if (ov.tracking_no !== undefined && ov.tracking_no !== '') oc.tracking_no = ov.tracking_no;
+        if (ov.carrier !== undefined && ov.carrier !== '') oc.carrier = ov.carrier;
+        if (ov.prep_status_override) {
+          oc.prep_status_code = ov.prep_status_override;
+          oc.prep_status_label = ov.prep_status_label || oc.prep_status_label;
+        }
+        if (ov.admin_note !== undefined) oc.admin_note = ov.admin_note;
+        return oc;
+      };
+
+      const finalOrders = [];
+      for (const bo of baseOrders) {
+        if (deltaOrderSheets.size && deltaOrderSheets.has(bo.sheet_name)) continue;
+        finalOrders.push(applyOrderOv({ ...bo }));
+      }
+      if (delta && Array.isArray(delta.orders) && deltaOrderSheets.size) {
+        for (const fo of delta.orders) {
+          const prev = baseOrderById.get(fo.id);
+          const oc = { ...fo };
+          if (prev && prev.myorder_matched) {
+            oc.myorder_matched = true;
+            oc.myorder_order_no = prev.myorder_order_no || '';
+            oc.myorder_status = prev.myorder_status || '';
+            oc.myorder_status_label = prev.myorder_status_label || '';
+            oc.myorder_courier = prev.myorder_courier || '';
+            oc.myorder_tracking = prev.myorder_tracking || '';
+            oc.myorder_state_text = prev.myorder_state_text || '';
+            oc.myorder_step = prev.myorder_step || '';
+            oc.myorder_step_time = prev.myorder_step_time || '';
+            oc.shipping_status = prev.shipping_status || (oc.prep_status_code === 'printed' ? 'ready_to_pack' : 'waiting_prod');
+            oc.tracking_no = prev.tracking_no || '';
+            oc.carrier = prev.carrier || '';
+            oc.admin_note = prev.admin_note || '';
+          } else {
+            oc.myorder_matched = false;
+            oc.myorder_order_no = '';
+            oc.myorder_status = '';
+            oc.myorder_status_label = '';
+            oc.myorder_courier = '';
+            oc.myorder_tracking = '';
+            oc.myorder_state_text = '';
+            oc.myorder_step = '';
+            oc.myorder_step_time = '';
+            oc.shipping_status = (oc.prep_status_code === 'printed') ? 'ready_to_pack' : 'waiting_prod';
+            oc.tracking_no = '';
+            oc.carrier = '';
+            oc.admin_note = '';
+          }
+          finalOrders.push(applyOrderOv(oc));
+        }
+      }
+      merged.orders = finalOrders;
+
+      // 2. Incomes: combine base sheet incomes (excluding delta sheets) + delta sheet incomes + cloudStore manual_incomes
+      const baseIncomes = Array.isArray(base.incomes) ? base.incomes : [];
+      const sheetIncomes = [];
+      for (const bi of baseIncomes) {
+        if (bi.source === 'manual' || String(bi.id || '').startsWith('inc-man-')) continue;
+        if (deltaOrderSheets.size && deltaOrderSheets.has(bi.sheet_name)) continue;
+        sheetIncomes.push({ ...bi });
+      }
+      if (delta && Array.isArray(delta.incomes) && deltaOrderSheets.size) {
+        for (const di of delta.incomes) sheetIncomes.push({ ...di });
+      }
+      const manualIncomes = (cloudStore && Array.isArray(cloudStore.manual_incomes))
+        ? cloudStore.manual_incomes.map(x => ({ ...x }))
+        : baseIncomes.filter(x => x.source === 'manual' || String(x.id || '').startsWith('inc-man-')).map(x => ({ ...x }));
+      const allIncomes = [...sheetIncomes, ...manualIncomes];
+      allIncomes.sort((a, b) => {
+        const da = String(a.date || ''), db = String(b.date || '');
+        if (db !== da) return db.localeCompare(da);
+        const ta = String(a.time || ''), tb = String(b.time || '');
+        if (tb !== ta) return tb.localeCompare(ta);
+        return (Number(b.row || 0) || 0) - (Number(a.row || 0) || 0);
+      });
+      merged.incomes = allIncomes;
+
+      // 3. Expenses: base gsheet expenses + delta expenses + cloudStore expenses (respecting deleted_expense_ids)
+      const deletedExpIds = new Set((cloudStore && Array.isArray(cloudStore.deleted_expense_ids)) ? cloudStore.deleted_expense_ids : []);
+      const deltaExpSheets = new Set((delta && Array.isArray(delta.expense_sheets)) ? delta.expense_sheets : []);
+      const expById = new Map();
+
+      for (const be of (Array.isArray(base.expenses) ? base.expenses : [])) {
+        const eid = String(be.id || '');
+        if (!eid || deletedExpIds.has(eid)) continue;
+        const isGs = be.source === 'gsheet' || eid.startsWith('exp-gs-');
+        if (isGs) {
+          if (deltaExpSheets.size && deltaExpSheets.has(be.sheet_tab)) continue;
+          expById.set(eid, _normalizeExpenseJs(be));
+        } else if (!cloudStore) {
+          expById.set(eid, _normalizeExpenseJs(be));
+        }
+      }
+      if (delta && Array.isArray(delta.expenses) && deltaExpSheets.size) {
+        for (const de of delta.expenses) {
+          const eid = String(de.id || '');
+          if (eid && !deletedExpIds.has(eid)) expById.set(eid, _normalizeExpenseJs(de));
+        }
+      }
+      if (cloudStore && Array.isArray(cloudStore.expenses)) {
+        let hasOctGs = false;
+        for (const v of expById.values()) {
+          if (v.sheet_tab === 'ต.ค.26') { hasOctGs = true; break; }
+        }
+        for (const se of cloudStore.expenses) {
+          const eid = String(se.id || '');
+          if (!eid || deletedExpIds.has(eid)) continue;
+          if (String(se.date || '').startsWith('2026-10') && !('price_before_vat' in se) && !('seq' in se) && hasOctGs) {
+            continue;
+          }
+          expById.set(eid, _normalizeExpenseJs(se));
+        }
+      }
+
+      const mergedExpenses = Array.from(expById.values()).sort((a, b) => {
+        const da = String(a.date || ''), db = String(b.date || '');
+        if (da !== db) return da.localeCompare(db);
+        const sa = /^\d+$/.test(String(a.seq || '').trim()) ? parseInt(a.seq, 10) : 999999;
+        const sb = /^\d+$/.test(String(b.seq || '').trim()) ? parseInt(b.seq, 10) : 999999;
+        if (sa !== sb) return sa - sb;
+        return String(a.bill_date || '').localeCompare(String(b.bill_date || ''));
+      });
+      merged.expenses = mergedExpenses;
+
+      const curTab = _inferSheetTabJs(_bkkDateIsoJs());
+      const expTabsSeen = [];
+      const addTab = (t) => { if (t && !expTabsSeen.includes(t)) expTabsSeen.push(t); };
+      addTab(curTab);
+      if (delta && Array.isArray(delta.all_expense_tabs)) {
+        for (let i = delta.all_expense_tabs.length - 1; i >= 0; i--) addTab(delta.all_expense_tabs[i]);
+      }
+      if (base.expense_sheet_info && Array.isArray(base.expense_sheet_info.tabs)) {
+        for (const t of base.expense_sheet_info.tabs) addTab(t);
+      }
+      for (const x of mergedExpenses) addTab(x.sheet_tab);
+      merged.expense_sheet_info = {
+        synced_at: (delta && delta.expense_synced_at) || (base.expense_sheet_info && base.expense_sheet_info.synced_at) || '',
+        tabs: expTabsSeen,
+      };
+
+      // 4. Stock, Users, Reorder Contacted from cloudStore
+      if (cloudStore) {
+        if (Array.isArray(cloudStore.stock_items) && cloudStore.stock_items.length) {
+          merged.stock_items = cloudStore.stock_items.map(x => ({ ...x }));
+        }
+        if (Array.isArray(cloudStore.stock_movements)) {
+          merged.stock_movements = cloudStore.stock_movements.map(x => ({ ...x }));
+        }
+        if (cloudStore.reorder_contacted && typeof cloudStore.reorder_contacted === 'object') {
+          merged.reorder_contacted = { ...cloudStore.reorder_contacted };
+        }
+        if (Array.isArray(cloudStore.users) && cloudStore.users.length) {
+          merged.users = cloudStore.users.map(x => ({ ...x }));
+        }
+      }
+
+      // 5. Meta Ad Spend & synced_at
+      if (delta && delta.meta_ad_spend && typeof delta.meta_ad_spend === 'object') {
+        const prevMetaTs = Number((base.meta_ad_spend && base.meta_ad_spend.synced_ts) || 0);
+        const newMetaTs = Number(delta.meta_ad_spend.synced_ts || 0);
+        if (!base.meta_ad_spend || newMetaTs >= prevMetaTs) {
+          merged.meta_ad_spend = delta.meta_ad_spend;
+        }
+      }
+      if (delta && delta.synced_at) {
+        const baseTsStr = String(base.synced_at || '');
+        if (!baseTsStr || String(delta.synced_at) >= baseTsStr) {
+          merged.synced_at = delta.synced_at;
+        }
+      }
+
+      // 6. Recompute derived CRM / Stock / Admin Board
+      _recomputeDerivedState(merged, cloudStore, base.admin_board);
+
+      // 7. Replay any offline-queued writes that haven't reached Cloudflare KV yet
+      for (const act of _getOfflineQueue()) {
+        _applyActionToState(merged, act.path, act.body || {});
+      }
+      return merged;
     }
 
     function _applyActionToState(st, path, body) {
@@ -1910,7 +2522,7 @@
           if (body.contacted === false) {
             delete st.reorder_contacted[ckey];
           } else {
-            const bkkToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+            const bkkToday = _bkkDateIsoJs();
             st.reorder_contacted[ckey] = {
               date: bkkToday,
               ts: bkkToday + ' (Cloud)',
@@ -1922,7 +2534,7 @@
       } else if (path === '/api/admin_board/save_ads' && Array.isArray(body.ads)) {
         st.admin_board = st.admin_board || { pages: [], admins: [], daily: [], admin_totals: {}, page_totals: {}, ad_spend: [] };
         const adList = st.admin_board.ad_spend = st.admin_board.ad_spend || [];
-        const curYm = new Date().toISOString().slice(0, 7);
+        const curYm = _bkkDateIsoJs().slice(0, 7);
         const activeDates = (st.admin_board.daily || []).filter(d => Number(d.total_amt || 0) > 0 && String(d.date || '').startsWith(curYm)).map(d => d.date);
         const datesForCalc = activeDates.length ? activeDates : Array.from({ length: new Date().getDate() }, (_, i) => `${curYm}-${String(i + 1).padStart(2, '0')}`);
         for (const row of body.ads) {
@@ -1956,10 +2568,10 @@
           }
         }
       } else if (path === '/api/admin_board/save_day' && body.date && body.admin && body.pages) {
-        st.admin_board = st.admin_board || { pages: ['STprint', 'PLP', 'โรงงานสติ๊กเกอร์25', 'ถูกดีจริง', 'ถูกเว้ย25', 'ฉลาก25', 'พิมพ์สวย', 'ปริ้นฉลาก'], admins: ['จูน', 'เอม', 'ปอนด์', 'มาย'], daily: [], admin_totals: {}, page_totals: {}, ad_spend: [] };
+        st.admin_board = st.admin_board || { pages: _CLOUD_ADMIN_PAGES, admins: _CLOUD_ADMIN_NAMES, daily: [], admin_totals: {}, page_totals: {}, ad_spend: [] };
         const board = st.admin_board;
-        const pages = board.pages || ['STprint', 'PLP', 'โรงงานสติ๊กเกอร์25', 'ถูกดีจริง', 'ถูกเว้ย25', 'ฉลาก25', 'พิมพ์สวย', 'ปริ้นฉลาก'];
-        const admins = board.admins || ['จูน', 'เอม', 'ปอนด์', 'มาย'];
+        const pages = board.pages || _CLOUD_ADMIN_PAGES;
+        const admins = board.admins || _CLOUD_ADMIN_NAMES;
         let dayObj = (board.daily || []).find(d => d.date === body.date);
         if (!dayObj) {
           dayObj = { date: body.date, print_amt: 0, print_cust: 0, dep_amt: 0, dep_cust: 0, total_amt: 0, open: 0, close: 0, high: 0, low: 0, bullish: true, by_admin: {}, by_page: {} };
@@ -2020,21 +2632,110 @@
       return JSON.parse(text);
     }
 
-    async function _fetchCloudSnapshot() {
+    async function _fetchBaseCloudSnapshot(forceReload = false) {
+      if (_CLOUD_BASE_STATE && !forceReload) return _CLOUD_BASE_STATE;
       let b64 = null;
+      // Fetch raw.githubusercontent.com FIRST so we always get the latest commit without GitHub Pages CDN lag
       try {
-        const r = await _NATIVE_FETCH('./cloud_state.b64?t=' + Date.now(), { cache: 'no-store' });
+        const r = await _NATIVE_FETCH('https://raw.githubusercontent.com/theearththailand3-crypto/erp/main/cloud_state.b64?t=' + Date.now(), { cache: 'no-store' });
         if (r.ok) b64 = await r.text();
       } catch (e) {}
       if (!b64) {
-        const r2 = await _NATIVE_FETCH('https://raw.githubusercontent.com/theearththailand3-crypto/erp/main/cloud_state.b64?t=' + Date.now(), { cache: 'no-store' });
+        const r2 = await _NATIVE_FETCH('./cloud_state.b64?t=' + Date.now(), { cache: 'no-store' });
         if (r2.ok) b64 = await r2.text();
       }
-      const st = _hydrateCustomerOrders(await _decompressBase64Gzip(b64));
-      for (const act of _getOfflineQueue()) {
-        _applyActionToState(st, act.path, act.body || {});
+      if (!b64) throw new Error('ไม่สามารถโหลดไฟล์ฐานข้อมูล Cloud ได้');
+      _CLOUD_BASE_STATE = _hydrateCustomerOrders(await _decompressBase64Gzip(b64));
+      return _CLOUD_BASE_STATE;
+    }
+
+    async function _flushOfflineQueueTo(baseUrl) {
+      const q = _getOfflineQueue();
+      if (!q.length || !baseUrl) return null;
+      const remaining = [];
+      let latestStore = null;
+      for (const item of q) {
+        try {
+          const r = await _NATIVE_FETCH(baseUrl + item.path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item.body || {})
+          });
+          if (r.ok) {
+            const j = await r.json().catch(() => null);
+            if (j && j.store) latestStore = j.store;
+          } else {
+            remaining.push(item);
+          }
+        } catch (e) {
+          remaining.push(item);
+        }
       }
-      return st;
+      _saveOfflineQueue(remaining);
+      return latestStore;
+    }
+
+    async function _fetchCloudWorkerJson(path, init = null, timeoutMs = 15000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const r = await _NATIVE_FETCH(_CLOUD_WORKER_BASE + path, {
+          ...(init || {}),
+          cache: 'no-store',
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        const data = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+        return { ok: r.ok, status: r.status, data };
+      } catch (e) {
+        clearTimeout(timer);
+        throw e;
+      }
+    }
+
+    async function _fetchCloudSnapshot(forceLive = false) {
+      const basePromise = _fetchBaseCloudSnapshot(false);
+      const deltaPromise = _fetchCloudWorkerJson('/api/live-delta' + (forceLive ? '?force=1' : ''), null, 18000)
+        .then(r => (r.ok && r.data && r.data.ok) ? r.data : null)
+        .catch(() => null);
+
+      const [base, liveRes] = await Promise.all([basePromise, deltaPromise]);
+      if (liveRes) {
+        if (liveRes.delta) _CLOUD_LAST_DELTA = liveRes.delta;
+        if (liveRes.store) _CLOUD_LAST_STORE = liveRes.store;
+        // Flush any queued offline mutations directly to Cloudflare KV
+        if (_getOfflineQueue().length) {
+          const flushedStore = await _flushOfflineQueueTo(_CLOUD_WORKER_BASE);
+          if (flushedStore) _CLOUD_LAST_STORE = flushedStore;
+        }
+        _LAST_CLOUD_SYNCED_AT = (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.synced_at) || '';
+        _LAST_CLOUD_STORE_TS = Number((_CLOUD_LAST_STORE && _CLOUD_LAST_STORE.updated_ts) || liveRes.store_updated_ts || 0);
+        return _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+      }
+      return _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+    }
+
+    async function _pollCloudDeltaSilent() {
+      if (!_IS_CLOUD_HOST || _LIVE_API_BASE || document.hidden) return;
+      if (document.querySelector('.modal-backdrop.open')) return;
+      try {
+        const res = await _fetchCloudWorkerJson('/api/live-delta', null, 15000);
+        if (!res.ok || !res.data || !res.data.ok) return;
+        const newSyncedAt = (res.data.delta && res.data.delta.synced_at) || '';
+        const newStoreTs = Number(res.data.store_updated_ts || (res.data.store && res.data.store.updated_ts) || 0);
+        const changed = (newSyncedAt && newSyncedAt !== _LAST_CLOUD_SYNCED_AT) || (newStoreTs > _LAST_CLOUD_STORE_TS);
+        if (!changed) return;
+        if (res.data.delta) _CLOUD_LAST_DELTA = res.data.delta;
+        if (res.data.store) _CLOUD_LAST_STORE = res.data.store;
+        _LAST_CLOUD_SYNCED_AT = newSyncedAt || _LAST_CLOUD_SYNCED_AT;
+        _LAST_CLOUD_STORE_TS = Math.max(_LAST_CLOUD_STORE_TS, newStoreTs);
+        const base = await _fetchBaseCloudSnapshot(false);
+        STATE = _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+        const el = document.getElementById('syncStatusText');
+        if (el) el.textContent = _formatSyncStatusLine(STATE.synced_at);
+        if (typeof populateFilters === 'function') populateFilters();
+        if (typeof renderAll === 'function') renderAll();
+      } catch (e) {}
     }
 
     let _PROBE_PROMISE = null;
@@ -2053,42 +2754,40 @@
               if (r2.ok) live = await r2.json();
             } catch (e) {}
           }
-          const candidates = ['http://127.0.0.1:3580'];
-          if (_LIVE_API_BASE && !candidates.includes(_LIVE_API_BASE)) candidates.push(_LIVE_API_BASE);
-          if (live && live.url) candidates.push(live.url.replace(/\/$/, ''));
-          if (live && live.lan) candidates.push(live.lan.replace(/\/$/, ''));
+          const candidates = [];
+          if (_LIVE_API_BASE) candidates.push(_LIVE_API_BASE);
+          if (live && live.url && !candidates.includes(live.url.replace(/\/$/, ''))) candidates.push(live.url.replace(/\/$/, ''));
+          if (location.protocol !== 'https:') {
+            candidates.push('http://127.0.0.1:3580');
+            if (live && live.lan) candidates.push(live.lan.replace(/\/$/, ''));
+          }
 
-          for (const base of candidates) {
-            if (!base) continue;
+          const probeOne = async (base) => {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 1600);
             try {
-              const ctrl = new AbortController();
-              const timer = setTimeout(() => ctrl.abort(), 2200);
               const pr = await _NATIVE_FETCH(base + '/api/ping', { signal: ctrl.signal, cache: 'no-store' });
               clearTimeout(timer);
-              if (pr.ok) {
-                const wasCloud = _CLOUD_MODE_ACTIVE || !_LIVE_API_BASE;
-                _LIVE_API_BASE = base;
-                _CLOUD_MODE_ACTIVE = false;
-                const q = _getOfflineQueue();
-                if (q.length) {
-                  _saveOfflineQueue([]);
-                  for (const item of q) {
-                    try {
-                      await _NATIVE_FETCH(_LIVE_API_BASE + item.path, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(item.body || {})
-                      });
-                    } catch (e) {}
-                  }
-                }
-                if (wasCloud && STATE && STATE.synced_at) {
-                  const el = document.getElementById('syncStatusText');
-                  if (el) el.textContent = `✅ ซิงก์ชีตล่าสุด: ${STATE.synced_at || '-'} • 🟢 เชื่อมเซิร์ฟเวอร์ + Cloud 24 ชม.`;
-                }
-                return true;
+              if (pr.ok) return base;
+            } catch (e) {
+              clearTimeout(timer);
+            }
+            throw new Error('unreachable');
+          };
+
+          if (candidates.length) {
+            const hit = await Promise.any(candidates.map(probeOne)).catch(() => null);
+            if (hit) {
+              const wasCloud = _CLOUD_MODE_ACTIVE || !_LIVE_API_BASE;
+              _LIVE_API_BASE = hit;
+              _CLOUD_MODE_ACTIVE = false;
+              await _flushOfflineQueueTo(_LIVE_API_BASE);
+              if (wasCloud && STATE && STATE.synced_at) {
+                const el = document.getElementById('syncStatusText');
+                if (el) el.textContent = _formatSyncStatusLine(STATE.synced_at);
               }
-            } catch (e) {}
+              return true;
+            }
           }
         } catch (e) {}
         _LIVE_API_BASE = '';
@@ -2100,7 +2799,8 @@
 
     if (_IS_CLOUD_HOST) {
       _probeLiveTunnel();
-      setInterval(_probeLiveTunnel, 30000);
+      setInterval(_probeLiveTunnel, 45000);
+      setInterval(_pollCloudDeltaSilent, 120000);
     }
 
     window.fetch = async function(input, init) {
@@ -2118,11 +2818,12 @@
         return res;
       }
 
-      // On Cloud Host (github.io): try live tunnel if connected, otherwise Cloud Snapshot 24/7
+      // On Cloud Host (github.io): try live PC server if connected, otherwise 24/7 Cloudflare Worker
+      const isLongSync = (url === '/api/sync' || url === '/api/expense/sync' || url === '/api/meta_ads/sync' || url === '/api/myorder/sync');
       if (_LIVE_API_BASE) {
         try {
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const timer = setTimeout(() => ctrl.abort(), isLongSync ? 35000 : 8000);
           const res = await _NATIVE_FETCH(_LIVE_API_BASE + url, { ...(init || {}), signal: ctrl.signal });
           clearTimeout(timer);
           if (res.ok) {
@@ -2137,13 +2838,27 @@
         }
       }
 
-      // Pure Cloud 24/7 mode (works even when the shop PC is completely turned OFF!)
+      // Pure Cloud 24/7 Real-Time Mode via Cloudflare Worker (works 100% even when shop PC is OFF!)
       if (url === '/api/state') {
-        const st = await _fetchCloudSnapshot();
+        const st = await _fetchCloudSnapshot(false);
         return new Response(JSON.stringify(st), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       const bodyObj = (init && init.body) ? JSON.parse(init.body) : {};
+
       if (url === '/api/auth/login') {
+        try {
+          const r = await _fetchCloudWorkerJson('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
+          }, 8000);
+          if (r.ok && r.data && r.data.ok) {
+            return new Response(JSON.stringify(r.data), { status: 200, headers: { 'Content-Type': 'application/json' } });
+          }
+          if (r.status === 401) {
+            return new Response(JSON.stringify(r.data), { status: 401, headers: { 'Content-Type': 'application/json' } });
+          }
+        } catch (e) {}
         const ulist = (STATE && STATE.users && STATE.users.length) ? STATE.users : DEFAULT_USERS_FALLBACK;
         const uname = String(bodyObj.username || '').trim().toLowerCase();
         const pwd = String(bodyObj.password || '').trim();
@@ -2153,16 +2868,154 @@
         }
         return new Response(JSON.stringify({ ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
       }
-      if (url === '/api/sync' || url === '/api/myorder/sync' || url === '/api/expense/sync' || url === '/api/meta_ads/sync') {
-        const st = await _fetchCloudSnapshot();
+
+      if (url === '/api/sync') {
+        const base = await _fetchBaseCloudSnapshot(false);
+        if (bodyObj.all_months) {
+          const tabsRes = await _fetchCloudWorkerJson('/api/tabs?force=1', null, 15000);
+          const orderTabs = (tabsRes.ok && tabsRes.data && Array.isArray(tabsRes.data.orderTabs)) ? tabsRes.data.orderTabs : [];
+          if (!orderTabs.length) {
+            const st = await _fetchCloudSnapshot(true);
+            return new Response(JSON.stringify({ ok: true, state: st }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+          }
+          const allOrders = [];
+          const allIncomes = [];
+          const allSyncedNames = [];
+          let latestSyncedAt = '';
+          const chunkSize = 3;
+          for (let i = 0; i < orderTabs.length; i += chunkSize) {
+            const chunk = orderTabs.slice(i, i + chunkSize).map(t => t.name);
+            const el = document.getElementById('syncStatusText');
+            if (el) el.textContent = `⏳ กำลังซิงก์ชีตทุกเดือนบน Cloud (${Math.min(i + chunk.length, orderTabs.length)}/${orderTabs.length} เดือน)...`;
+            const cr = await _fetchCloudWorkerJson('/api/sync', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sheet_names: chunk })
+            }, 25000);
+            if (cr.ok && cr.data && cr.data.ok && cr.data.delta) {
+              const d = cr.data.delta;
+              latestSyncedAt = d.synced_at || latestSyncedAt;
+              for (const n of (d.order_sheets || [])) allSyncedNames.push(n);
+              for (const o of (d.orders || [])) allOrders.push(o);
+              for (const inc of (d.incomes || [])) allIncomes.push(inc);
+            }
+          }
+          const [expRes, storeRes] = await Promise.all([
+            _fetchCloudWorkerJson('/api/expense/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, 25000).catch(() => null),
+            _fetchCloudWorkerJson('/api/store', null, 10000).catch(() => null),
+          ]);
+          if (storeRes && storeRes.ok && storeRes.data && storeRes.data.store) {
+            _CLOUD_LAST_STORE = storeRes.data.store;
+            _LAST_CLOUD_STORE_TS = Number(storeRes.data.store_updated_ts || _CLOUD_LAST_STORE.updated_ts || 0);
+          }
+          const fullDelta = {
+            ...(_CLOUD_LAST_DELTA || {}),
+            synced_at: latestSyncedAt || (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.synced_at) || '',
+            order_sheets: allSyncedNames,
+            all_order_tabs: orderTabs.map(t => t.name),
+            orders: allOrders,
+            incomes: allIncomes,
+            expense_synced_at: (expRes && expRes.ok && expRes.data && expRes.data.expense_synced_at) || (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.expense_synced_at) || '',
+            expense_sheets: (expRes && expRes.ok && expRes.data && expRes.data.expense_sheets) || (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.expense_sheets) || [],
+            all_expense_tabs: (expRes && expRes.ok && expRes.data && expRes.data.all_expense_tabs) || (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.all_expense_tabs) || [],
+            expenses: (expRes && expRes.ok && expRes.data && expRes.data.expenses) || (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.expenses) || [],
+          };
+          _CLOUD_LAST_DELTA = fullDelta;
+          _LAST_CLOUD_SYNCED_AT = fullDelta.synced_at || _LAST_CLOUD_SYNCED_AT;
+          const st = _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+          _CLOUD_BASE_STATE = st;
+          return new Response(JSON.stringify({ ok: true, state: st }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+
+        const r = await _fetchCloudWorkerJson('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        }, 25000);
+        if (r.ok && r.data && r.data.ok) {
+          if (r.data.delta) _CLOUD_LAST_DELTA = r.data.delta;
+          if (r.data.store) _CLOUD_LAST_STORE = r.data.store;
+          _LAST_CLOUD_SYNCED_AT = (_CLOUD_LAST_DELTA && _CLOUD_LAST_DELTA.synced_at) || _LAST_CLOUD_SYNCED_AT;
+          _LAST_CLOUD_STORE_TS = Number(r.data.store_updated_ts || (_CLOUD_LAST_STORE && _CLOUD_LAST_STORE.updated_ts) || 0);
+          const st = _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+          return new Response(JSON.stringify({ ok: true, state: st }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response(JSON.stringify({ ok: false, error: (r.data && r.data.error) || 'Cloud sync failed' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      }
+
+      if (url === '/api/expense/sync') {
+        const base = await _fetchBaseCloudSnapshot(false);
+        const r = await _fetchCloudWorkerJson('/api/expense/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        }, 25000);
+        if (r.ok && r.data && r.data.ok) {
+          _CLOUD_LAST_DELTA = {
+            ...(_CLOUD_LAST_DELTA || {}),
+            expense_synced_at: r.data.expense_synced_at || '',
+            expense_sheets: r.data.expense_sheets || [],
+            all_expense_tabs: r.data.all_expense_tabs || [],
+            expenses: r.data.expenses || [],
+          };
+          const st = _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+          return new Response(JSON.stringify({ ok: true, state: st }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response(JSON.stringify({ ok: false, error: (r.data && r.data.error) || 'Expense cloud sync failed' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      }
+
+      if (url === '/api/meta_ads/sync') {
+        const base = await _fetchBaseCloudSnapshot(false);
+        const r = await _fetchCloudWorkerJson('/api/meta_ads/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj)
+        }, 25000);
+        if (r.ok && r.data && r.data.ok && r.data.meta_ad_spend) {
+          _CLOUD_LAST_DELTA = { ...(_CLOUD_LAST_DELTA || {}), meta_ad_spend: r.data.meta_ad_spend };
+          if (_CLOUD_BASE_STATE) _CLOUD_BASE_STATE.meta_ad_spend = r.data.meta_ad_spend;
+          const st = _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+          return new Response(JSON.stringify({ ok: true, state: st }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response(JSON.stringify({ ok: false, error: (r.data && r.data.error) || 'Meta Ads cloud sync failed' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      }
+
+      if (url === '/api/myorder/sync') {
+        const st = await _fetchCloudSnapshot(true);
         return new Response(JSON.stringify({ ok: true, state: st }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
-      // Write operations in Cloud Mode: apply immediately & queue for sync
-      _applyActionToState(STATE, url, bodyObj);
+
+      // Write operations in Cloud Mode: persist directly to Cloudflare KV so changes sync across ALL devices 24/7!
+      const payload = { ...bodyObj };
+      if (url === '/api/stock/movement' && payload.type === 'set_balance') {
+        const item = (STATE.stock_items || []).find(x => x.id === payload.item_id);
+        if (item) payload.auto_used_from_orders = Number(item.auto_used_from_orders || 0);
+      } else if (url === '/api/expense/mark_paid' && String(payload.id || '').startsWith('exp-gs-')) {
+        const ex = (STATE.expenses || []).find(x => x.id === payload.id);
+        if (ex) payload.gs_record = ex;
+      }
+
+      try {
+        const wr = await _fetchCloudWorkerJson(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }, 12000);
+        if (wr.ok && wr.data && wr.data.ok && wr.data.store) {
+          _CLOUD_LAST_STORE = wr.data.store;
+          _LAST_CLOUD_STORE_TS = Number(wr.data.store_updated_ts || wr.data.store.updated_ts || Date.now());
+          const base = _CLOUD_BASE_STATE || STATE;
+          STATE = _mergeCloudDeltaAndStore(base, _CLOUD_LAST_DELTA, _CLOUD_LAST_STORE);
+          return new Response(JSON.stringify({ ok: true, state: STATE, cloud_saved: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+      } catch (e) {}
+
+      // Fallback only if device is truly offline (no internet at all)
+      _applyActionToState(STATE, url, payload);
       const q = _getOfflineQueue();
-      q.push({ path: url, body: bodyObj, ts: Date.now() });
+      q.push({ path: url, body: payload, ts: Date.now() });
       _saveOfflineQueue(q);
-      return new Response(JSON.stringify({ ok: true, state: STATE }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ ok: true, state: STATE, offline_queued: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
 
     const DEFAULT_USERS_FALLBACK = [
@@ -2596,8 +3449,7 @@
             STATE.users = DEFAULT_USERS_FALLBACK;
           }
         }
-        const modeLabel = _IS_CLOUD_HOST ? (_LIVE_API_BASE ? ' • 🟢 เชื่อมเซิร์ฟเวอร์ + Cloud 24 ชม.' : ' • ☁️ โหมด Cloud 24 ชม. (เปิดดูได้แม้ปิดคอม)') : '';
-        document.getElementById('syncStatusText').textContent = `✅ ซิงก์ชีตล่าสุด: ${STATE.synced_at || '-'}${modeLabel}`;
+        document.getElementById('syncStatusText').textContent = _formatSyncStatusLine(STATE.synced_at);
         if (!CURRENT_USER) {
           initAuthSession();
         } else {
@@ -2625,7 +3477,7 @@
         const res = await r.json();
         if (res.ok && res.state) {
           STATE = res.state;
-          document.getElementById('syncStatusText').textContent = `✅ ซิงก์ชีตล่าสุด: ${STATE.synced_at}`;
+          document.getElementById('syncStatusText').textContent = _formatSyncStatusLine(STATE.synced_at);
           populateFilters();
           renderAll();
         } else {
@@ -6054,7 +6906,7 @@
           alert('ดึงงบจาก Meta ไม่สำเร็จ: ' + (res.error || 'unknown'));
         }
       } catch (e) {
-        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อดึงงบ Meta ได้ (โหมดออนไลน์จะอัปเดตอัตโนมัติทุก 15 นาที)');
+        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อดึงงบ Meta ได้ในขณะนี้ กรุณาลองใหม่อีกครั้งครับ');
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = oldTxt || '🔄 ดึงงบสดจาก Meta ตอนนี้'; }
       }
