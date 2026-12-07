@@ -831,6 +831,7 @@
             <button class="btn btn-primary" id="btnViewOrders" onclick="setCustomerSubView('orders')">📋 รายการสั่งซื้อ & สถานะผลิต/จัดส่ง</button>
             <button class="btn btn-outline" id="btnViewProfiles" onclick="setCustomerSubView('profiles')">👥 ทะเบียนประวัติลูกค้า (แยกตามรายคน)</button>
             <button class="btn btn-outline" id="btnViewReorder" onclick="setCustomerSubView('reorder')">🔁 คิวทักซ้ำลูกค้าเก่า (30–60 วัน)</button>
+            <button class="btn btn-outline" id="btnViewReorderRoi" onclick="setCustomerSubView('reorder_roi')">📊 วัดผลทักซ้ำ (Win-Back ROI)</button>
           </div>
           <div class="toolbar" id="orderFiltersBar">
             <select id="ordTypeFilter" onchange="renderCustomerTab()">
@@ -940,6 +941,7 @@
               💡 กด <strong>"📋 ก๊อปข้อความทัก"</strong> ระบบปรับโปรตามเพจและยอดสั่งเดิมให้อัตโนมัติ (ไม่ลดโปรลูกค้าเดิม)
             </div>
           </div>
+          <div id="reorderRoiMiniBanner" style="margin-bottom:10px;"></div>
           <div id="reorderDailyPageCards" style="margin-bottom:12px;"></div>
           <div id="reorderMiniKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
           <div class="table-wrap">
@@ -947,6 +949,88 @@
               <thead id="reorderTableHead"></thead>
               <tbody id="reorderTableBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Subview 4: Repeat-Customer Follow-Up Measurement (Win-Back ROI Dashboard) -->
+        <div id="subviewReorderRoi" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select id="roiPeriodFilter" onchange="renderReorderRoiDashboard()">
+                <option value="all" selected>📅 ช่วงที่ทัก: ทั้งหมด</option>
+                <option value="this_month">📆 เฉพาะเดือนนี้</option>
+                <option value="last_30d">🗓️ 30 วันล่าสุด</option>
+                <option value="last_7d">⚡ 7 วันล่าสุด</option>
+                <option value="today">📌 เฉพาะวันนี้</option>
+              </select>
+              <select id="roiWindowDays" onchange="renderReorderRoiDashboard()" style="border-color:#93c5fd;background:#eff6ff;color:#1e40af;font-weight:700;">
+                <option value="14" selected>⏱️ จับคู่บิลใน 14 วันหลังทัก (แนะนำ)</option>
+                <option value="7">⚡ จับคู่บิลใน 7 วันหลังทัก</option>
+                <option value="30">📅 จับคู่บิลใน 30 วันหลังทัก</option>
+              </select>
+              <select id="roiChannelFilter" onchange="renderReorderRoiDashboard()">
+                <option value="">ทุกเพจ / ทุกช่องทาง</option>
+              </select>
+              <select id="roiAdminFilter" onchange="renderReorderRoiDashboard()">
+                <option value="">ทุกแอดมิน</option>
+              </select>
+              <select id="roiStatusFilter" onchange="renderReorderRoiDashboard()">
+                <option value="all" selected>📋 สถานะ: แสดงทั้งหมด</option>
+                <option value="converted">🎉 เฉพาะที่กลับมาสั่งแล้ว</option>
+                <option value="waiting">⏳ กำลังรอผล (อยู่ในกรอบ)</option>
+                <option value="expired">⚪ ครบกำหนดยังไม่สั่ง</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="syncSheet(false)">🔄 ซิงก์บิลล่าสุดจากชีต</button>
+              <button class="btn btn-outline btn-sm" onclick="setCustomerSubView('reorder')">← กลับไปคิวทักซ้ำ</button>
+            </div>
+          </div>
+
+          <div style="font-size:12px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;margin-bottom:14px;">
+            💡 <strong>หลักการวัดผลอัตโนมัติ:</strong> ทุกครั้งที่แอดมินกดปุ่ม <strong>"✅ ทักแล้ว"</strong> ระบบจะจับคู่กับบิลสั่งซื้อจริงที่เข้า Google Sheets หลังวันทักภายในกรอบเวลาที่เลือก (ค่าเริ่มต้น <strong>14 วัน</strong>) เพื่อคำนวณ <strong>Win-Back Rate • ยอดเงินได้คืน (ค่าแอด ฿0) • อัตราอัปเซล</strong> ให้อัตโนมัติครับ
+          </div>
+
+          <!-- 5 Executive Win-Back KPI Cards -->
+          <div id="roiKpiCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px;"></div>
+
+          <!-- Daily Outreach vs Win-Back Visual Bar Chart (Last 14 Days) -->
+          <div id="roiDailyChart" style="margin-bottom:14px;"></div>
+
+          <!-- Side-by-Side Breakdown: By Page & By Admin -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px;">
+            <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;">
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">📘 วัดผลแยกตามเพจ</div>
+              <div class="table-wrap" style="max-height:320px;">
+                <table>
+                  <thead id="roiByPageHead"></thead>
+                  <tbody id="roiByPageBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;">
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">👩‍💻 วัดผลแยกตามแอดมินที่กดทัก</div>
+              <div class="table-wrap" style="max-height:320px;">
+                <table>
+                  <thead id="roiByAdminHead"></thead>
+                  <tbody id="roiByAdminBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evidence Table: Customer-by-Customer Proof -->
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;">🧾 หลักฐานติดตามผลรายลูกค้า (ทักแล้ว → กลับมาสั่งจริง)</div>
+              <div id="roiEvidenceSummary" style="font-size:12px;color:#64748b;font-weight:600;"></div>
+            </div>
+            <div class="table-wrap" style="max-height:520px;">
+              <table>
+                <thead id="roiEvidenceHead"></thead>
+                <tbody id="roiEvidenceBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -2347,6 +2431,9 @@
         if (cloudStore.reorder_contacted && typeof cloudStore.reorder_contacted === 'object') {
           merged.reorder_contacted = { ...cloudStore.reorder_contacted };
         }
+        if (Array.isArray(cloudStore.reorder_history)) {
+          merged.reorder_history = cloudStore.reorder_history.map(x => ({ ...x }));
+        }
         if (Array.isArray(cloudStore.users) && cloudStore.users.length) {
           merged.users = cloudStore.users.map(x => ({ ...x }));
         }
@@ -2534,18 +2621,31 @@
         }
       } else if (path === '/api/customer/reorder_mark') {
         st.reorder_contacted = st.reorder_contacted || {};
+        st.reorder_history = Array.isArray(st.reorder_history) ? st.reorder_history : [];
         const ckey = String(body.customer_key || '').trim();
         if (ckey) {
+          const bkkToday = _bkkDateIsoJs();
           if (body.contacted === false) {
+            const prevRec = st.reorder_contacted[ckey];
+            const undoDate = (prevRec && prevRec.date) ? prevRec.date : bkkToday;
             delete st.reorder_contacted[ckey];
+            st.reorder_history = st.reorder_history.filter(h => !(h && h.customer_key === ckey && h.date === undoDate));
           } else {
-            const bkkToday = _bkkDateIsoJs();
-            st.reorder_contacted[ckey] = {
+            const rec = {
+              id: `ro_${Date.now()}_${st.reorder_history.length}`,
+              customer_key: ckey,
               date: bkkToday,
               ts: bkkToday + ' (Cloud)',
               by: body.by || '',
-              note: body.note || ''
+              note: body.note || '',
+              channel: body.channel || '',
+              prev_last_order_date: body.prev_last_order_date || '',
+              prev_order_count: Number(body.prev_order_count || 0),
+              prev_ref_amt: Number(body.prev_ref_amt || 0)
             };
+            st.reorder_contacted[ckey] = rec;
+            st.reorder_history = st.reorder_history.filter(h => !(h && h.customer_key === ckey && h.date === bkkToday));
+            st.reorder_history.push(rec);
           }
         }
       } else if (path === '/api/admin_board/save_ads' && Array.isArray(body.ads)) {
@@ -3077,6 +3177,7 @@
       stock_movements: [],
       customers: [],
       reorder_contacted: {},
+      reorder_history: [],
       material_breakdown: {},
       meta_ad_spend: null,
       users: DEFAULT_USERS_FALLBACK
@@ -4776,10 +4877,14 @@
       document.getElementById('btnViewProfiles').className = view === 'profiles' ? 'btn btn-primary' : 'btn btn-outline';
       const btnRe = document.getElementById('btnViewReorder');
       if (btnRe) btnRe.className = view === 'reorder' ? 'btn btn-primary' : 'btn btn-outline';
+      const btnRoi = document.getElementById('btnViewReorderRoi');
+      if (btnRoi) btnRoi.className = view === 'reorder_roi' ? 'btn btn-primary' : 'btn btn-outline';
       document.getElementById('subviewOrders').style.display = view === 'orders' ? 'block' : 'none';
       document.getElementById('subviewProfiles').style.display = view === 'profiles' ? 'block' : 'none';
       const svRe = document.getElementById('subviewReorder');
       if (svRe) svRe.style.display = view === 'reorder' ? 'block' : 'none';
+      const svRoi = document.getElementById('subviewReorderRoi');
+      if (svRoi) svRoi.style.display = view === 'reorder_roi' ? 'block' : 'none';
       const showOrdOnly = view === 'orders';
       ['ordTypeFilter', 'ordPrepFilter', 'ordShipFilter', 'btnSyncMyOrder'].forEach(id => {
         const el = document.getElementById(id);
@@ -5090,6 +5195,8 @@
       updateReorderTabBadge();
       if (customerSubView === 'reorder') {
         renderReorderQueue(q);
+      } else if (customerSubView === 'reorder_roi') {
+        renderReorderRoiDashboard(q);
       }
     }
 
@@ -5133,16 +5240,30 @@
 
     function updateReorderTabBadge() {
       const btn = document.getElementById('btnViewReorder');
-      if (!btn) return;
       const todayIso = _getBkkTodayIso();
-      let readyCount = 0;
-      for (const c of (STATE.customers || [])) {
-        const d = _daysBetweenIso(c.last_order_date, todayIso);
-        if (d !== null && d >= 30 && d <= 60 && !_isReorderContactedForCycle(c)) {
-          readyCount++;
+      if (btn) {
+        let readyCount = 0;
+        for (const c of (STATE.customers || [])) {
+          const d = _daysBetweenIso(c.last_order_date, todayIso);
+          if (d !== null && d >= 30 && d <= 60 && !_isReorderContactedForCycle(c)) {
+            readyCount++;
+          }
+        }
+        btn.textContent = `🔁 คิวทักซ้ำลูกค้าเก่า 30–60 วัน (${fmtInt(readyCount)})`;
+      }
+      const btnRoi = document.getElementById('btnViewReorderRoi');
+      if (btnRoi) {
+        const roi = _computeReorderWinBackStats({ windowDays: 14, period: 'all' });
+        if (roi.convertedCount > 0) {
+          btnRoi.textContent = isMoneyHidden()
+            ? `📊 วัดผลทักซ้ำ (${fmtInt(roi.convertedCount)}/${fmtInt(roi.totalContacted)} คน)`
+            : `📊 วัดผลทักซ้ำ (${fmtInt(roi.convertedCount)} คน • +฿${fmtInt(roi.recoveredRevenue)})`;
+        } else if (roi.totalContacted > 0) {
+          btnRoi.textContent = `📊 วัดผลทักซ้ำ (ทักแล้ว ${fmtInt(roi.totalContacted)} คน)`;
+        } else {
+          btnRoi.textContent = '📊 วัดผลทักซ้ำ (Win-Back ROI)';
         }
       }
-      btn.textContent = `🔁 คิวทักซ้ำลูกค้าเก่า 30–60 วัน (${fmtInt(readyCount)})`;
     }
 
     function _isSqmChannel(ch) {
@@ -5374,17 +5495,27 @@
     async function toggleReorderContacted(ckey, markContacted) {
       if (!canUserEdit()) { alert('บัญชีของคุณเป็นสิทธิ์ดูอย่างเดียว (View Only) ไม่สามารถบันทึกการทักซ้ำได้ครับ'); return; }
       const byName = (CURRENT_USER && (CURRENT_USER.display_name || CURRENT_USER.username)) || '';
+      const cust = (STATE.customers || []).find(x => x.customer_key === ckey);
+      const refInfo = cust ? _calcCustomerRefBill(cust) : { refAmt: 0 };
       try {
         const r = await fetch('/api/customer/reorder_mark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customer_key: ckey, contacted: !!markContacted, by: byName })
+          body: JSON.stringify({
+            customer_key: ckey,
+            contacted: !!markContacted,
+            by: byName,
+            channel: cust ? (cust.channel || '') : '',
+            prev_last_order_date: cust ? (cust.last_order_date || '') : '',
+            prev_order_count: cust ? Number(cust.order_count || 0) : 0,
+            prev_ref_amt: Number(refInfo.refAmt || 0),
+          })
         });
         const res = await r.json();
         if (res.ok && res.state) {
           STATE = res.state;
           renderCustomerTab();
-          _showQuickToast(markContacted ? '✅ บันทึก "ทักซ้ำแล้ว" เรียบร้อย' : '↩️ ยกเลิกสถานะทักซ้ำแล้ว');
+          _showQuickToast(markContacted ? '✅ บันทึก "ทักซ้ำแล้ว" + เริ่มจับผล Win-Back 14 วันเรียบร้อย' : '↩️ ยกเลิกสถานะทักซ้ำแล้ว');
         }
       } catch (e) {
         alert('บันทึกไม่สำเร็จ: ' + e);
@@ -5488,6 +5619,25 @@
       const totalQuotaToday = dailyCap > 0
         ? pageSummaries.reduce((s, ps) => s + Math.min(dailyCap, ps.sentToday + ps.pending), 0)
         : pageSummaries.reduce((s, ps) => s + ps.sentToday + ps.pending, 0);
+
+      // Render Live Win-Back ROI Mini Banner above Daily Quota Cards
+      const miniBanner = document.getElementById('reorderRoiMiniBanner');
+      if (miniBanner) {
+        const roiQuick = _computeReorderWinBackStats({ windowDays: 14, period: 'all' });
+        const rateTxt = roiQuick.totalContacted ? `${roiQuick.winBackRate.toFixed(1)}%` : '0.0%';
+        miniBanner.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:linear-gradient(90deg,#ecfdf5 0%,#eff6ff 100%);border:1px solid #86efac;border-radius:10px;padding:8px 12px;">
+            <div style="font-size:12.5px;color:#0f172a;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <span style="font-weight:800;color:#15803d;">📊 ผลวัดจริง (กรอบ 14 วัน):</span>
+              <span>ทักแล้วสะสม <strong>${fmtInt(roiQuick.totalContacted)} คน</strong></span>
+              <span>• กลับมาสั่งจริง <strong style="color:#15803d;">${fmtInt(roiQuick.convertedCount)} คน (${rateTxt})</strong></span>
+              ${hideMoney ? '' : `<span>• ยอดได้คืน <strong style="color:#047857;">+฿${fmtMoney(roiQuick.recoveredRevenue)}</strong> <span style="color:#64748b;">(ค่าแอด ฿0)</span></span>`}
+              ${roiQuick.waitingCount > 0 ? `<span style="color:#0369a1;">• ⏳ รอผลอีก ${fmtInt(roiQuick.waitingCount)} คน</span>` : ''}
+            </div>
+            <button class="btn btn-outline btn-sm" style="background:#fff;border-color:#86efac;color:#15803d;font-weight:700;" onclick="setCustomerSubView('reorder_roi')">📊 ดูแดชบอร์ดวัดผลเต็ม →</button>
+          </div>
+        `;
+      }
 
       // Render Interactive Per-Page Daily Quota Cards
       const cardsBox = document.getElementById('reorderDailyPageCards');
@@ -5768,6 +5918,546 @@
         const sliceRows = rows.slice(0, 300);
         tbody.innerHTML = sliceRows.map(item => renderOneRow(item, 0)).join('')
           || `<tr><td colspan="${colSpan}" class="text-center" style="padding:24px;color:var(--muted);">🎉 ไม่มีลูกค้าค้างทักในช่วงเวลานี้แล้วครับ</td></tr>`;
+      }
+    }
+
+    // ==================== WIN-BACK ROI ATTRIBUTION ENGINE & DASHBOARD ====================
+    function _getMergedReorderOutreachLog() {
+      const byKeyDate = new Map();
+      const hist = Array.isArray(STATE.reorder_history) ? STATE.reorder_history : [];
+      for (const h of hist) {
+        if (!h || !h.customer_key || !h.date) continue;
+        const k = `${h.customer_key}|${h.date}`;
+        byKeyDate.set(k, { ...h });
+      }
+      const rmap = STATE.reorder_contacted || {};
+      for (const [ckey, rec] of Object.entries(rmap)) {
+        if (!rec || !rec.date) continue;
+        const k = `${ckey}|${rec.date}`;
+        if (!byKeyDate.has(k)) {
+          byKeyDate.set(k, { customer_key: ckey, ...rec });
+        } else {
+          byKeyDate.set(k, { customer_key: ckey, ...rec, ...byKeyDate.get(k) });
+        }
+      }
+      return Array.from(byKeyDate.values()).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    }
+
+    function _computeReorderWinBackStats(opts = {}) {
+      const todayIso = _getBkkTodayIso();
+      const windowDays = Math.max(1, Number(opts.windowDays || 14));
+      const period = String(opts.period || 'all');
+      const chFilter = String(opts.channel || '').trim();
+      const adminFilter = String(opts.admin || '').trim();
+      const searchQ = String(opts.q || '').trim().toLowerCase();
+
+      const custMap = new Map();
+      for (const c of (STATE.customers || [])) {
+        custMap.set(c.customer_key, c);
+      }
+
+      const rawLog = _getMergedReorderOutreachLog();
+      // Group outreach dates per customer to prevent double-counting overlapping windows
+      const datesByCust = {};
+      for (const rec of rawLog) {
+        (datesByCust[rec.customer_key] = datesByCust[rec.customer_key] || []).push(rec.date);
+      }
+      for (const arr of Object.values(datesByCust)) arr.sort();
+
+      const allChannels = {};
+      const allAdmins = {};
+      const enriched = [];
+
+      for (const rec of rawLog) {
+        const c = custMap.get(rec.customer_key);
+        const contactDate = String(rec.date || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(contactDate)) continue;
+
+        const ageDays = _daysBetweenIso(contactDate, todayIso);
+        if (ageDays === null || ageDays < 0) continue;
+
+        // Period filter (based on when admin contacted customer)
+        let okPeriod = true;
+        if (period === 'today') okPeriod = (contactDate === todayIso);
+        else if (period === 'last_7d') okPeriod = (ageDays <= 6);
+        else if (period === 'last_30d') okPeriod = (ageDays <= 29);
+        else if (period === 'this_month') okPeriod = (contactDate.slice(0, 7) === todayIso.slice(0, 7));
+        if (!okPeriod) continue;
+
+        const ch = String(rec.channel || (c && c.channel) || 'ไม่ระบุเพจ').trim() || 'ไม่ระบุเพจ';
+        const byAdmin = String(rec.by || '').trim() || 'ไม่ระบุแอดมิน';
+        allChannels[ch] = (allChannels[ch] || 0) + 1;
+        allAdmins[byAdmin] = (allAdmins[byAdmin] || 0) + 1;
+
+        if (chFilter && ch !== chFilter) continue;
+        if (adminFilter && byAdmin !== adminFilter) continue;
+
+        const fbName = (c && c.fb) ? String(c.fb) : rec.customer_key;
+        const recipient = (c && c.recipient) ? String(c.recipient) : '';
+        const phone = (c && c.phone) ? String(c.phone) : '';
+        if (searchQ) {
+          const hay = `${fbName} ${recipient} ${phone} ${ch} ${byAdmin}`.toLowerCase();
+          if (!hay.includes(searchQ)) continue;
+        }
+
+        // Next outreach date for same customer (caps attribution window to prevent double-counting)
+        const cDates = datesByCust[rec.customer_key] || [];
+        const idxPos = cDates.indexOf(contactDate);
+        const nextContactDate = (idxPos >= 0 && idxPos + 1 < cDates.length) ? cDates[idxPos + 1] : '';
+
+        const orders = (c && Array.isArray(c.orders)) ? c.orders : [];
+        const prevDateSnap = String(rec.prev_last_order_date || '').trim();
+        const prevOrderCountSnap = Number(rec.prev_order_count || 0);
+        const curOrderCount = c ? Number(c.order_count || orders.length || 0) : 0;
+
+        // Prior orders strictly before contactDate (for baseline bill comparison)
+        const priorOrders = orders.filter(o => {
+          const od = String(o.date || '').trim();
+          return /^\d{4}-\d{2}-\d{2}$/.test(od) && od < contactDate;
+        });
+        let prevBillAmt = Number(rec.prev_ref_amt || 0);
+        if (prevBillAmt <= 0 && priorOrders.length) {
+          const latestPriorDate = priorOrders.map(o => o.date).sort().slice(-1)[0];
+          const latestPriorSum = priorOrders
+            .filter(o => o.date === latestPriorDate)
+            .reduce((s, o) => s + (Number(o.total_amt || 0) || 0), 0);
+          const avgPrior = priorOrders.reduce((s, o) => s + (Number(o.total_amt || 0) || 0), 0) / Math.max(1, new Set(priorOrders.map(o => o.date)).size);
+          prevBillAmt = Math.round(Math.max(latestPriorSum, avgPrior));
+        }
+
+        // Post-outreach qualifying orders inside [contactDate, contactDate + windowDays]
+        const postOrders = orders.filter(o => {
+          const od = String(o.date || '').trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(od)) return false;
+          if (od < contactDate) return false;
+          if (nextContactDate && od >= nextContactDate) return false;
+          const diff = _daysBetweenIso(contactDate, od);
+          if (diff === null || diff < 0 || diff > windowDays) return false;
+          // False-positive guard: if snapshot recorded an order already on contactDate, require newer date or increased count
+          if (prevDateSnap && od <= prevDateSnap) {
+            if (!(od === prevDateSnap && prevOrderCountSnap > 0 && curOrderCount > prevOrderCountSnap)) {
+              return false;
+            }
+          }
+          return true;
+        }).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+        const converted = postOrders.length > 0;
+        const recoveredAmt = postOrders.reduce((s, o) => s + (Number(o.total_amt || 0) || 0), 0);
+        const firstOrderDate = converted ? String(postOrders[0].date || '') : '';
+        const firstOrderJob = converted ? String(postOrders[0].job || '') : '';
+        const daysToConvert = converted ? _daysBetweenIso(contactDate, firstOrderDate) : null;
+        const upsold = converted && prevBillAmt > 0 && recoveredAmt > prevBillAmt * 1.02;
+        const maintainedOrUp = converted && prevBillAmt > 0 && recoveredAmt >= prevBillAmt * 0.95;
+        const remainingWaitDays = Math.max(0, windowDays - ageDays);
+        const status = converted ? 'converted' : (ageDays <= windowDays ? 'waiting' : 'expired');
+
+        enriched.push({
+          customer_key: rec.customer_key,
+          fb: fbName,
+          recipient,
+          phone,
+          channel: ch,
+          by: byAdmin,
+          contactDate,
+          contactTs: String(rec.ts || contactDate),
+          ageDays,
+          remainingWaitDays,
+          status,
+          converted,
+          recoveredAmt: Math.round(recoveredAmt * 100) / 100,
+          prevBillAmt: Math.round(prevBillAmt),
+          firstOrderDate,
+          firstOrderJob,
+          postOrderCount: postOrders.length,
+          daysToConvert,
+          upsold,
+          maintainedOrUp,
+        });
+      }
+
+      const totalContacted = enriched.length;
+      const todayContacted = enriched.filter(r => r.contactDate === todayIso).length;
+      const convertedRows = enriched.filter(r => r.converted);
+      const convertedCount = convertedRows.length;
+      const waitingCount = enriched.filter(r => r.status === 'waiting').length;
+      const expiredCount = enriched.filter(r => r.status === 'expired').length;
+      const winBackRate = totalContacted ? (convertedCount / totalContacted) * 100 : 0;
+      const maturedDenom = convertedCount + expiredCount;
+      const maturedWinBackRate = maturedDenom ? (convertedCount / maturedDenom) * 100 : 0;
+      const recoveredRevenue = convertedRows.reduce((s, r) => s + r.recoveredAmt, 0);
+      const winBackAov = convertedCount ? recoveredRevenue / convertedCount : 0;
+      const withPrevBill = convertedRows.filter(r => r.prevBillAmt > 0);
+      const upsellCount = withPrevBill.filter(r => r.upsold).length;
+      const upsellRate = withPrevBill.length ? (upsellCount / withPrevBill.length) * 100 : 0;
+      const avgPrevBillConverted = withPrevBill.length
+        ? withPrevBill.reduce((s, r) => s + r.prevBillAmt, 0) / withPrevBill.length
+        : 0;
+      const avgDaysToConvert = convertedCount
+        ? convertedRows.reduce((s, r) => s + (Number(r.daysToConvert) || 0), 0) / convertedCount
+        : null;
+
+      // Aggregate by Page
+      const byPageMap = {};
+      for (const r of enriched) {
+        const p = byPageMap[r.channel] || (byPageMap[r.channel] = {
+          channel: r.channel, contacted: 0, today: 0, converted: 0, waiting: 0, revenue: 0, upsell: 0, daysSum: 0
+        });
+        p.contacted += 1;
+        if (r.contactDate === todayIso) p.today += 1;
+        if (r.converted) {
+          p.converted += 1;
+          p.revenue += r.recoveredAmt;
+          if (r.upsold) p.upsell += 1;
+          p.daysSum += (Number(r.daysToConvert) || 0);
+        } else if (r.status === 'waiting') {
+          p.waiting += 1;
+        }
+      }
+      const byPage = Object.values(byPageMap).sort((a, b) =>
+        (b.revenue - a.revenue) || (b.converted - a.converted) || (b.contacted - a.contacted) || (_reorderChannelRank(a.channel) - _reorderChannelRank(b.channel))
+      );
+
+      // Aggregate by Admin
+      const byAdminMap = {};
+      for (const r of enriched) {
+        const a = byAdminMap[r.by] || (byAdminMap[r.by] = {
+          admin: r.by, contacted: 0, today: 0, converted: 0, waiting: 0, revenue: 0, upsell: 0
+        });
+        a.contacted += 1;
+        if (r.contactDate === todayIso) a.today += 1;
+        if (r.converted) {
+          a.converted += 1;
+          a.revenue += r.recoveredAmt;
+          if (r.upsold) a.upsell += 1;
+        } else if (r.status === 'waiting') {
+          a.waiting += 1;
+        }
+      }
+      const byAdmin = Object.values(byAdminMap).sort((a, b) =>
+        (b.revenue - a.revenue) || (b.converted - a.converted) || (b.contacted - a.contacted)
+      );
+
+      // Daily series (last 14 days ending todayIso)
+      const byDayMap = {};
+      for (const r of enriched) {
+        const d = byDayMap[r.contactDate] || (byDayMap[r.contactDate] = { date: r.contactDate, contacted: 0, converted: 0, revenue: 0 });
+        d.contacted += 1;
+        if (r.converted) {
+          d.converted += 1;
+          d.revenue += r.recoveredAmt;
+        }
+      }
+      const daily14 = [];
+      const todayMs = Date.parse(todayIso + 'T00:00:00Z');
+      for (let i = 13; i >= 0; i--) {
+        const dIso = new Date(todayMs - i * 86400000).toISOString().slice(0, 10);
+        daily14.push(byDayMap[dIso] || { date: dIso, contacted: 0, converted: 0, revenue: 0 });
+      }
+
+      // Sort evidence records: converted first (highest revenue), then newest contact date
+      enriched.sort((a, b) =>
+        (Number(b.converted) - Number(a.converted)) ||
+        (b.recoveredAmt - a.recoveredAmt) ||
+        b.contactDate.localeCompare(a.contactDate) ||
+        (b.prevBillAmt - a.prevBillAmt)
+      );
+
+      return {
+        todayIso,
+        windowDays,
+        totalContacted,
+        todayContacted,
+        convertedCount,
+        waitingCount,
+        expiredCount,
+        winBackRate,
+        maturedWinBackRate,
+        recoveredRevenue: Math.round(recoveredRevenue * 100) / 100,
+        winBackAov: Math.round(winBackAov),
+        upsellCount,
+        upsellRate,
+        avgPrevBillConverted: Math.round(avgPrevBillConverted),
+        avgDaysToConvert,
+        byPage,
+        byAdmin,
+        daily14,
+        allChannels,
+        allAdmins,
+        records: enriched,
+      };
+    }
+
+    function renderReorderRoiDashboard(qArg) {
+      const q = (typeof qArg === 'string') ? qArg : ((document.getElementById('custSearch') || {}).value || '').trim().toLowerCase();
+      const period = (document.getElementById('roiPeriodFilter') || {}).value || 'all';
+      const windowDays = parseInt((document.getElementById('roiWindowDays') || {}).value || '14', 10) || 14;
+      const chSel = document.getElementById('roiChannelFilter');
+      const admSel = document.getElementById('roiAdminFilter');
+      const statusVal = (document.getElementById('roiStatusFilter') || {}).value || 'all';
+      const prevCh = chSel ? chSel.value : '';
+      const prevAdm = admSel ? admSel.value : '';
+      const hideMoney = isMoneyHidden();
+
+      // First compute unfiltered channel/admin options for dropdowns
+      const baseMeta = _computeReorderWinBackStats({ period, windowDays });
+      if (chSel) {
+        const sortedCh = Object.entries(baseMeta.allChannels).sort((a, b) => (_reorderChannelRank(a[0]) - _reorderChannelRank(b[0])) || (b[1] - a[1]));
+        chSel.innerHTML = `<option value="">ทุกเพจ / ทุกช่องทาง</option>` +
+          sortedCh.map(([ch, cnt]) => `<option value="${esc(ch)}"${ch === prevCh ? ' selected' : ''}>${esc(ch)} (${fmtInt(cnt)})</option>`).join('');
+        if (prevCh && !baseMeta.allChannels[prevCh]) chSel.value = '';
+      }
+      if (admSel) {
+        const sortedAdm = Object.entries(baseMeta.allAdmins).sort((a, b) => b[1] - a[1]);
+        admSel.innerHTML = `<option value="">ทุกแอดมิน</option>` +
+          sortedAdm.map(([ad, cnt]) => `<option value="${esc(ad)}"${ad === prevAdm ? ' selected' : ''}>${esc(ad)} (${fmtInt(cnt)})</option>`).join('');
+        if (prevAdm && !baseMeta.allAdmins[prevAdm]) admSel.value = '';
+      }
+
+      const st = _computeReorderWinBackStats({
+        period,
+        windowDays,
+        channel: chSel ? chSel.value : '',
+        admin: admSel ? admSel.value : '',
+        q,
+      });
+
+      // 1. Render 5 KPI Cards
+      const kpiBox = document.getElementById('roiKpiCards');
+      if (kpiBox) {
+        let benchHtml = '<span style="background:#e2e8f0;color:#475569;padding:1px 6px;border-radius:999px;font-size:10.5px;">รอข้อมูลเพิ่ม</span>';
+        if (st.totalContacted >= 5) {
+          if (st.winBackRate >= 15) benchHtml = '<span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;">🔥 ปังมาก (≥15%)</span>';
+          else if (st.winBackRate >= 10) benchHtml = '<span style="background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;">⭐ ดีมาก (10–15%)</span>';
+          else if (st.winBackRate >= 5) benchHtml = '<span style="background:#fef3c7;color:#b45309;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;">✅ ตามเกณฑ์ (5–9%)</span>';
+          else benchHtml = '<span style="background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;">⏳ กำลังเก็บผล</span>';
+        }
+        kpiBox.innerHTML = `
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:#1e40af;font-weight:700;">📨 ทักลูกค้าเก่าไปแล้ว</div>
+            <div style="font-size:24px;font-weight:800;color:#1d4ed8;margin:2px 0;">${fmtInt(st.totalContacted)} คน</div>
+            <div style="font-size:11px;color:#475569;">วันนี้ ${fmtInt(st.todayContacted)} คน • ⏳ รอผลอีก ${fmtInt(st.waitingCount)} คน</div>
+          </div>
+          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:#166534;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <span>🎉 กลับมาสั่งจริง (Win-Back)</span>${benchHtml}
+            </div>
+            <div style="font-size:24px;font-weight:800;color:#15803d;margin:2px 0;">${fmtInt(st.convertedCount)} คน <span style="font-size:15px;">(${st.winBackRate.toFixed(1)}%)</span></div>
+            <div style="font-size:11px;color:#475569;">ครบกรอบ ${st.windowDays} วันแล้ว: ปิดได้ ${st.maturedWinBackRate.toFixed(1)}%</div>
+          </div>
+          ${hideMoney ? '' : `
+          <div style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);border:1px solid #34d399;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:#065f46;font-weight:700;">💰 ยอดเงินได้คืนจริง (ค่าแอด ฿0)</div>
+            <div style="font-size:24px;font-weight:800;color:#047857;margin:2px 0;">+฿${fmtMoney(st.recoveredRevenue)}</div>
+            <div style="font-size:11px;color:#065f46;">เฉลี่ย ฿${fmtInt(st.winBackAov)}/คนที่กลับมา • ROAS = ∞</div>
+          </div>
+          <div style="background:#fdf4ff;border:1px solid #f0abfc;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:#86198f;font-weight:700;">📈 อัปเซลใหญ่กว่าบิลเดิม</div>
+            <div style="font-size:24px;font-weight:800;color:#a21caf;margin:2px 0;">${fmtInt(st.upsellCount)} คน <span style="font-size:15px;">(${st.upsellRate.toFixed(0)}%)</span></div>
+            <div style="font-size:11px;color:#64748b;">บิลเดิมเฉลี่ย ฿${fmtInt(st.avgPrevBillConverted)} → ใหม่ ฿${fmtInt(st.winBackAov)}</div>
+          </div>
+          `}
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:#92400e;font-weight:700;">⏱️ เวลาเฉลี่ยกว่าลูกค้าโอน</div>
+            <div style="font-size:24px;font-weight:800;color:#b45309;margin:2px 0;">${st.avgDaysToConvert !== null ? `${st.avgDaysToConvert.toFixed(1)} วัน` : '—'}</div>
+            <div style="font-size:11px;color:#64748b;">กรอบจับคู่ปัจจุบัน: ภายใน ${st.windowDays} วัน</div>
+          </div>
+        `;
+      }
+
+      // 2. Render 14-Day Daily Bar Chart
+      const chartBox = document.getElementById('roiDailyChart');
+      if (chartBox) {
+        const maxDay = Math.max(1, ...st.daily14.map(d => d.contacted));
+        const barsHtml = st.daily14.map(d => {
+          const hTot = d.contacted > 0 ? Math.max(12, Math.round((d.contacted / maxDay) * 86)) : 4;
+          const hConv = d.converted > 0 ? Math.max(8, Math.round((d.converted / maxDay) * 86)) : 0;
+          const label = d.date.slice(5).replace('-', '/');
+          const tip = `${d.date}: ทัก ${d.contacted} คน • กลับมาสั่ง ${d.converted} คน${hideMoney ? '' : ` (+฿${fmtInt(d.revenue)})`}`;
+          return `
+            <div title="${esc(tip)}" style="flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="font-size:10px;font-weight:700;color:${d.converted > 0 ? '#15803d' : '#64748b'};height:14px;">
+                ${d.contacted > 0 ? `${d.converted > 0 ? `${d.converted}/` : ''}${d.contacted}` : ''}
+              </div>
+              <div style="width:100%;max-width:32px;height:90px;display:flex;align-items:flex-end;justify-content:center;position:relative;">
+                <div style="width:100%;height:${hTot}px;background:${d.contacted > 0 ? '#bfdbfe' : '#f1f5f9'};border-radius:6px 6px 2px 2px;position:relative;overflow:hidden;">
+                  ${hConv > 0 ? `<div style="position:absolute;bottom:0;left:0;right:0;height:${hConv}px;background:#16a34a;border-radius:4px 4px 0 0;"></div>` : ''}
+                </div>
+              </div>
+              <div style="font-size:10px;color:${d.date === st.todayIso ? '#1d4ed8' : '#64748b'};font-weight:${d.date === st.todayIso ? '800' : '500'};">${esc(label)}</div>
+            </div>
+          `;
+        }).join('');
+        chartBox.innerHTML = `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <div style="font-size:13px;font-weight:800;color:#0f172a;">📈 แนวโน้มการทักซ้ำ & ลูกค้ากลับมาสั่ง (14 วันล่าสุด)</div>
+              <div style="font-size:11px;color:#475569;display:flex;gap:12px;align-items:center;">
+                <span><span style="display:inline-block;width:10px;height:10px;background:#bfdbfe;border-radius:2px;margin-right:4px;"></span>จำนวนที่ทัก</span>
+                <span><span style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px;margin-right:4px;"></span>กลับมาสั่งจริง</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-top:4px;">${barsHtml}</div>
+          </div>
+        `;
+      }
+
+      // 3. Render Breakdown By Page
+      const pHead = document.getElementById('roiByPageHead');
+      const pBody = document.getElementById('roiByPageBody');
+      if (pHead && pBody) {
+        pHead.innerHTML = `
+          <tr>
+            <th>เพจ / ช่องทาง</th>
+            <th class="text-center">ทักไป</th>
+            <th class="text-center">กลับมาสั่ง</th>
+            <th class="text-center">Win-Back %</th>
+            ${hideMoney ? '' : '<th class="text-right">ยอดได้คืน</th>'}
+            <th class="text-center">เฉลี่ยปิด</th>
+          </tr>
+        `;
+        pBody.innerHTML = st.byPage.map(p => {
+          const rate = p.contacted ? (p.converted / p.contacted) * 100 : 0;
+          const avgD = p.converted ? `${(p.daysSum / p.converted).toFixed(1)} วัน` : '—';
+          const barW = Math.min(100, Math.round(rate * 4));
+          const isLine = p.channel.toLowerCase().includes('line');
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:700;">${isLine ? '💚' : '📘'} ${esc(p.channel)}</div>
+                ${p.today > 0 ? `<div style="font-size:10.5px;color:#2563eb;">วันนี้ทัก ${fmtInt(p.today)} คน</div>` : ''}
+              </td>
+              <td class="text-center"><strong>${fmtInt(p.contacted)}</strong>${p.waiting > 0 ? `<div style="font-size:10px;color:#64748b;">รอผล ${p.waiting}</div>` : ''}</td>
+              <td class="text-center" style="font-weight:800;color:${p.converted > 0 ? '#15803d' : '#64748b'};">${fmtInt(p.converted)}</td>
+              <td class="text-center">
+                <div style="font-weight:800;color:${rate >= 10 ? '#15803d' : (rate >= 5 ? '#b45309' : '#475569')};">${rate.toFixed(1)}%</div>
+                <div style="height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:2px;">
+                  <div style="width:${barW}%;height:100%;background:${rate >= 10 ? '#16a34a' : '#3b82f6'};"></div>
+                </div>
+              </td>
+              ${hideMoney ? '' : `<td class="text-right" style="font-weight:800;color:${p.revenue > 0 ? '#047857' : '#94a3b8'};">${p.revenue > 0 ? `+฿${fmtMoney(p.revenue)}` : '฿0'}</td>`}
+              <td class="text-center" style="font-size:11.5px;color:#475569;">${avgD}</td>
+            </tr>
+          `;
+        }).join('') || `<tr><td colspan="${hideMoney ? 5 : 6}" class="text-center" style="padding:20px;color:var(--muted);">ยังไม่มีรายการที่กด "✅ ทักแล้ว" ในช่วงที่เลือก</td></tr>`;
+      }
+
+      // 4. Render Breakdown By Admin
+      const aHead = document.getElementById('roiByAdminHead');
+      const aBody = document.getElementById('roiByAdminBody');
+      if (aHead && aBody) {
+        aHead.innerHTML = `
+          <tr>
+            <th>แอดมิน</th>
+            <th class="text-center">ทักทั้งหมด</th>
+            <th class="text-center">วันนี้</th>
+            <th class="text-center">กลับมาสั่ง</th>
+            <th class="text-center">Win-Back %</th>
+            ${hideMoney ? '' : '<th class="text-right">ยอดได้คืน</th>'}
+          </tr>
+        `;
+        aBody.innerHTML = st.byAdmin.map(a => {
+          const rate = a.contacted ? (a.converted / a.contacted) * 100 : 0;
+          return `
+            <tr>
+              <td style="font-weight:700;">👤 ${esc(a.admin)}</td>
+              <td class="text-center"><strong>${fmtInt(a.contacted)}</strong></td>
+              <td class="text-center" style="color:#2563eb;font-weight:700;">${fmtInt(a.today)}</td>
+              <td class="text-center" style="font-weight:800;color:${a.converted > 0 ? '#15803d' : '#64748b'};">${fmtInt(a.converted)}</td>
+              <td class="text-center" style="font-weight:800;color:${rate >= 10 ? '#15803d' : '#475569'};">${rate.toFixed(1)}%</td>
+              ${hideMoney ? '' : `<td class="text-right" style="font-weight:800;color:${a.revenue > 0 ? '#047857' : '#94a3b8'};">${a.revenue > 0 ? `+฿${fmtMoney(a.revenue)}` : '฿0'}</td>`}
+            </tr>
+          `;
+        }).join('') || `<tr><td colspan="${hideMoney ? 5 : 6}" class="text-center" style="padding:20px;color:var(--muted);">ยังไม่มีรายการที่กด "✅ ทักแล้ว"</td></tr>`;
+      }
+
+      // 5. Render Customer-Level Evidence Table
+      const evRows = st.records.filter(r => statusVal === 'all' ? true : r.status === statusVal);
+      const evSum = document.getElementById('roiEvidenceSummary');
+      if (evSum) {
+        evSum.textContent = `แสดง ${fmtInt(evRows.length)} รายการ (กลับมาสั่ง ${fmtInt(st.convertedCount)} • รอผล ${fmtInt(st.waitingCount)} • ครบกำหนด ${fmtInt(st.expiredCount)})`;
+      }
+      const evHead = document.getElementById('roiEvidenceHead');
+      const evBody = document.getElementById('roiEvidenceBody');
+      if (evHead && evBody) {
+        const mobile = isMobileView();
+        if (mobile) {
+          evHead.innerHTML = `<tr><th>ลูกค้า • เพจ • วันที่ทัก</th><th class="text-right">ผลลัพธ์ Win-Back</th></tr>`;
+          evBody.innerHTML = evRows.slice(0, 200).map(r => {
+            const ckSafe = esc(r.customer_key).replace(/'/g, "\\'");
+            const badge = r.converted
+              ? `<span class="badge b-green">🎉 สั่งใหม่ใน ${r.daysToConvert} วัน</span>`
+              : (r.status === 'waiting'
+                ? `<span class="badge b-blue">⏳ รอผล (${r.remainingWaitDays} วัน)</span>`
+                : `<span class="badge b-gray">⚪ ยังไม่สั่งใน ${st.windowDays} วัน</span>`);
+            return `
+              <tr style="${r.converted ? 'background:#f0fdf4;' : ''}">
+                <td>
+                  <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">👤 ${esc(r.fb)}</div>
+                  <div style="font-size:11px;color:#475569;">${esc(r.channel)} • ทัก ${esc(r.contactDate)} (${esc(r.by)})</div>
+                  ${r.converted && r.firstOrderJob ? `<div style="font-size:11px;color:#15803d;">งานใหม่: ${esc(r.firstOrderJob)}</div>` : ''}
+                </td>
+                <td class="text-right">
+                  <div>${badge}</div>
+                  ${!hideMoney && r.converted ? `<div style="font-weight:800;color:#047857;margin-top:3px;">+฿${fmtMoney(r.recoveredAmt)}</div>` : ''}
+                  ${!hideMoney && r.upsold ? `<div style="font-size:10.5px;color:#a21caf;font-weight:700;">📈 อัปเซลจาก ฿${fmtInt(r.prevBillAmt)}</div>` : ''}
+                </td>
+              </tr>
+            `;
+          }).join('') || `<tr><td colspan="2" class="text-center" style="padding:24px;color:var(--muted);">ยังไม่มีข้อมูลลูกค้าในตัวกรองนี้ — ไปที่แท็บ "🔁 คิวทักซ้ำลูกค้าเก่า" แล้วกด "✅ ทักแล้ว" เพื่อเริ่มเก็บสถิติได้เลยครับ</td></tr>`;
+        } else {
+          evHead.innerHTML = `
+            <tr>
+              <th>ลูกค้า</th>
+              <th>เพจ</th>
+              <th class="text-center">วันที่ทัก / แอดมิน</th>
+              <th class="text-center">สถานะผลลัพธ์</th>
+              ${hideMoney ? '' : '<th class="text-right">บิลเดิมอ้างอิง</th>'}
+              <th>บิลใหม่หลังทัก (วันที่ / ชื่องาน)</th>
+              ${hideMoney ? '' : '<th class="text-right">ยอดที่ได้คืน</th>'}
+            </tr>
+          `;
+          evBody.innerHTML = evRows.slice(0, 300).map(r => {
+            const ckSafe = esc(r.customer_key).replace(/'/g, "\\'");
+            const statusHtml = r.converted
+              ? `<span class="badge b-green">🎉 กลับมาสั่งแล้ว</span><div style="font-size:10.5px;color:#15803d;font-weight:700;margin-top:2px;">ปิดได้ใน ${r.daysToConvert} วัน</div>`
+              : (r.status === 'waiting'
+                ? `<span class="badge b-blue">⏳ กำลังรอผล</span><div style="font-size:10.5px;color:#0369a1;margin-top:2px;">เหลืออีก ${r.remainingWaitDays} วัน</div>`
+                : `<span class="badge b-gray">⚪ ยังไม่สั่ง</span><div style="font-size:10.5px;color:#64748b;margin-top:2px;">ครบ ${st.windowDays} วันแล้ว</div>`);
+            const upsellPct = (r.converted && r.prevBillAmt > 0 && r.recoveredAmt > r.prevBillAmt)
+              ? Math.round(((r.recoveredAmt - r.prevBillAmt) / r.prevBillAmt) * 100)
+              : 0;
+            return `
+              <tr style="${r.converted ? 'background:#f0fdf4;' : ''}">
+                <td>
+                  <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">👤 ${esc(r.fb)}</div>
+                  ${r.recipient ? `<div style="font-size:11px;color:#64748b;">ผู้รับ: ${esc(r.recipient)}</div>` : ''}
+                </td>
+                <td style="font-weight:600;">${esc(r.channel)}</td>
+                <td class="text-center">
+                  <div style="font-weight:700;">${esc(r.contactDate)}</div>
+                  <div style="font-size:11px;color:#64748b;">โดย ${esc(r.by)}</div>
+                </td>
+                <td class="text-center">${statusHtml}</td>
+                ${hideMoney ? '' : `<td class="text-right" style="color:#64748b;">${r.prevBillAmt > 0 ? `฿${fmtInt(r.prevBillAmt)}` : '—'}</td>`}
+                <td>
+                  ${r.converted
+                    ? `<div style="font-weight:700;color:#15803d;">${esc(r.firstOrderDate)}${r.postOrderCount > 1 ? ` (${r.postOrderCount} รายการ)` : ''}</div>
+                       <div style="font-size:11.5px;color:#334155;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(r.firstOrderJob)}">${esc(r.firstOrderJob || '-')}</div>`
+                    : `<span style="color:#94a3b8;font-size:12px;">—</span>`}
+                </td>
+                ${hideMoney ? '' : `
+                <td class="text-right">
+                  ${r.converted
+                    ? `<div style="font-weight:800;color:#047857;font-size:14px;">+฿${fmtMoney(r.recoveredAmt)}</div>
+                       ${upsellPct >= 3 ? `<span class="badge b-purple" style="font-size:10px;margin-top:2px;">📈 อัปเซล +${upsellPct}%</span>` : (r.maintainedOrUp ? `<span class="badge b-green" style="font-size:10px;margin-top:2px;">✅ เท่าเดิม+</span>` : '')}`
+                    : `<span style="color:#94a3b8;">—</span>`}
+                </td>
+                `}
+              </tr>
+            `;
+          }).join('') || `<tr><td colspan="${hideMoney ? 5 : 7}" class="text-center" style="padding:26px;color:var(--muted);">ยังไม่มีรายการติดตามผลในตัวกรองนี้ — ไปที่แท็บ "🔁 คิวทักซ้ำลูกค้าเก่า" แล้วกด "✅ ทักแล้ว" หลังส่งแชทเพื่อเริ่มวัดผลอัตโนมัติครับ</td></tr>`;
+        }
       }
     }
 
