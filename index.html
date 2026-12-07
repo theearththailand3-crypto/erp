@@ -5318,15 +5318,24 @@
         return;
       }
 
-      // 2. Build clean Meta Business Suite Messenger Inbox URL with strict customer-name + draft hash
-      // (Avoids unreliable selected_item_id PSID mismatch; extension searches & verifies exact customer header before pasting!)
+      // 2. Send customer name + draft to Chrome Extension via window.postMessage -> chrome.storage.local
+      // (Survives Meta Business Suite SPA redirects that strip URL #hash!)
       const targetName = (c.fb && c.fb !== 'ไม่ระบุชื่อ') ? String(c.fb).trim() : String(c.recipient || '').trim();
+      try {
+        window.postMessage({
+          type: 'STPRINT_MBS_QUEUE',
+          customer: targetName,
+          draft: msg,
+          pageId: pageId,
+        }, '*');
+      } catch (_) {}
+
       const hashParams = new URLSearchParams();
       if (targetName) hashParams.set('st_customer', targetName);
       hashParams.set('st_draft', msg);
       const mbsUrl = `https://business.facebook.com/latest/inbox/messenger?asset_id=${encodeURIComponent(pageId)}#${hashParams.toString()}`;
 
-      // Open/reuse single named tab synchronously (instant, zero popup blocker, reuses same MBS tab cleanly!)
+      // Open/reuse single named tab synchronously (instant, zero popup blocker!)
       const win = window.open(mbsUrl, 'stprint_mbs_chat');
       if (win) {
         try { win.focus(); } catch (_) {}
@@ -5334,7 +5343,12 @@
         window.open(mbsUrl, '_blank');
       }
 
-      _showQuickToast(`💬 เปิด Meta Business Suite + ค้นหาแชท "${targetName || c.fb}" แล้ว! (ระบบจะตรวจชื่อให้ตรงก่อนวางข้อความ)`);
+      const extReady = document.documentElement.dataset.stprintMbsExt;
+      if (extReady) {
+        _showQuickToast(`💬 เปิด Meta Business Suite + สั่งค้นหา "${targetName || c.fb}" แล้ว (ส่วนขยาย v${extReady} ทำงาน!)`);
+      } else {
+        _showQuickToast(`💬 เปิด Meta Business Suite + ก๊อปข้อความ "${targetName || c.fb}" แล้ว (กด Ctrl+V หรือลงส่วนขยายเพื่อค้นหา+วางอัตโนมัติ)`);
+      }
     }
 
     async function toggleReorderContacted(ckey, markContacted) {
