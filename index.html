@@ -5312,58 +5312,29 @@
         document.body.removeChild(ta);
       }
 
-      const fallbackPageId = _getFbPageIdForChannel(c.channel);
-      if (!fallbackPageId) {
+      const pageId = _getFbPageIdForChannel(c.channel);
+      if (!pageId) {
         _showQuickToast(`📋 ช่องทาง "${c.channel || 'Line'}" ก๊อปข้อความของ "${c.fb}" ให้แล้ว นำไปวางส่งได้เลย!`);
         return;
       }
 
-      // 2. Open/reuse single named Meta Business Suite tab synchronously (never blocked by popup blocker!)
-      const win = window.open('about:blank', 'stprint_mbs_chat');
-      if (win) {
-        try {
-          win.document.title = `กำลังเปิดแชท ${c.fb || ''}...`;
-          win.document.body.innerHTML = `<div style="font-family:Segoe UI,Tahoma,sans-serif;padding:40px;text-align:center;color:#0f172a;"><h2>💬 กำลังเปิดแชท Meta Business Suite ของ "${esc(c.fb || '')}"...</h2><p style="color:#475569;">ระบบกำลังค้นหารหัสแชทลูกค้าและเตรียมข้อความให้สักครู่ครับ</p></div>`;
-        } catch (_) {}
-      }
-
-      let pageId = fallbackPageId;
-      let psid = '';
-      try {
-        const r = await fetch('/api/customer/open_mbs_chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customer_key: c.customer_key, fb: c.fb, channel: c.channel })
-        });
-        const res = await r.json();
-        if (res && res.ok) {
-          if (res.page_id) pageId = res.page_id;
-          if (res.psid) psid = res.psid;
-        }
-      } catch (_) {}
-
+      // 2. Build clean Meta Business Suite Messenger Inbox URL with strict customer-name + draft hash
+      // (Avoids unreliable selected_item_id PSID mismatch; extension searches & verifies exact customer header before pasting!)
+      const targetName = (c.fb && c.fb !== 'ไม่ระบุชื่อ') ? String(c.fb).trim() : String(c.recipient || '').trim();
       const hashParams = new URLSearchParams();
+      if (targetName) hashParams.set('st_customer', targetName);
       hashParams.set('st_draft', msg);
-      let mbsUrl = '';
-      if (psid) {
-        mbsUrl = `https://business.facebook.com/latest/inbox/all?asset_id=${encodeURIComponent(pageId)}&selected_item_id=${encodeURIComponent(psid)}&mailbox_id=${encodeURIComponent(pageId)}#${hashParams.toString()}`;
-      } else {
-        if (c.fb && c.fb !== 'ไม่ระบุชื่อ') hashParams.set('st_search', c.fb);
-        mbsUrl = `https://business.facebook.com/latest/inbox/all?asset_id=${encodeURIComponent(pageId)}#${hashParams.toString()}`;
-      }
+      const mbsUrl = `https://business.facebook.com/latest/inbox/messenger?asset_id=${encodeURIComponent(pageId)}#${hashParams.toString()}`;
 
+      // Open/reuse single named tab synchronously (instant, zero popup blocker, reuses same MBS tab cleanly!)
+      const win = window.open(mbsUrl, 'stprint_mbs_chat');
       if (win) {
-        win.location.href = mbsUrl;
         try { win.focus(); } catch (_) {}
       } else {
         window.open(mbsUrl, '_blank');
       }
 
-      if (psid) {
-        _showQuickToast(`💬 เปิดห้องแชท "${c.fb}" บน Meta Business Suite + เตรียมข้อความแล้ว! (กด Enter ส่งได้เลย / หรือ Ctrl+V)`);
-      } else {
-        _showQuickToast(`💬 เปิดกล่องข้อความเพจ + ก๊อปข้อความของ "${c.fb}" แล้ว! (ค้นชื่อลูกค้าแล้วกด Ctrl+V ส่งได้เลย)`);
-      }
+      _showQuickToast(`💬 เปิด Meta Business Suite + ค้นหาแชท "${targetName || c.fb}" แล้ว! (ระบบจะตรวจชื่อให้ตรงก่อนวางข้อความ)`);
     }
 
     async function toggleReorderContacted(ckey, markContacted) {
