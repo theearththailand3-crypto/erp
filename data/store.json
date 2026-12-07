@@ -2259,9 +2259,16 @@
       "auto_synced": true
     }
   },
-  "reorder_contacted": {},
+  "reorder_contacted": {
+    "tel:0985844185": {
+      "date": "2026-12-07",
+      "ts": "2026-12-07 10:25",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": ""
+    }
+  },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796613123728,
-  "updated_at": "2026-12-07 10:12:03"
+  "updated_ts": 1796613910540,
+  "updated_at": "2026-12-07 10:25:10"
 }
