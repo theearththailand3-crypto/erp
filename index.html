@@ -929,11 +929,18 @@
                 <option value="orders_desc">🔁 เรียงตามสั่งบ่อยสุด</option>
                 <option value="days_asc">🕒 เพิ่งครบ 30 วันล่าสุด</option>
               </select>
+              <select id="reorderDailyLimit" onchange="renderCustomerTab()" style="border-color:#93c5fd;background:#eff6ff;color:#1e40af;font-weight:700;">
+                <option value="10" selected>🎯 คิวส่งวันนี้: 10 คน/เพจ (ปลอดภัย)</option>
+                <option value="15">🎯 คิวส่งวันนี้: 15 คน/เพจ</option>
+                <option value="20">🎯 คิวส่งวันนี้: 20 คน/เพจ</option>
+                <option value="0">📋 แสดงรายชื่อทั้งหมด (ไม่จำกัด)</option>
+              </select>
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              💡 กด <strong>"📋 ก๊อปข้อความทัก"</strong> ระบบปรับโปรตามเพจให้อัตโนมัติ (ST = ตร.ม. 360฿ • เพจอื่น = ชุด 20/40 แผ่น)
+              💡 กด <strong>"📋 ก๊อปข้อความทัก"</strong> ระบบปรับโปรตามเพจและยอดสั่งเดิมให้อัตโนมัติ (ไม่ลดโปรลูกค้าเดิม)
             </div>
           </div>
+          <div id="reorderDailyPageCards" style="margin-bottom:12px;"></div>
           <div id="reorderMiniKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
           <div class="table-wrap">
             <table>
@@ -5275,6 +5282,22 @@
       }
     }
 
+    const _REORDER_CHANNEL_PRIORITY = [
+      'เพจ ST', 'เพจ PLP', 'เพจ ถูกดีจริง', 'เพจ โรงงาน25', 'ปริ้นฉลาก', 'เพจ ถูกเว้ย25',
+      'Line ST', 'Line PLP', 'Line ถูกดีจริง', 'Line โรงงาน25', 'พิมพ์สวยการพิมพ์', 'เพจ ฉลาก25'
+    ];
+
+    function _reorderChannelRank(ch) {
+      const idx = _REORDER_CHANNEL_PRIORITY.indexOf(ch);
+      return idx >= 0 ? idx : 999;
+    }
+
+    function selectReorderChannel(ch) {
+      const chSel = document.getElementById('reorderChannelFilter');
+      if (chSel) chSel.value = ch || '';
+      renderCustomerTab();
+    }
+
     function renderReorderQueue(q) {
       const todayIso = _getBkkTodayIso();
       const winVal = (document.getElementById('reorderWindowFilter') || {}).value || '30-60';
@@ -5282,7 +5305,21 @@
       const prevCh = chSel ? chSel.value : '';
       const statusVal = (document.getElementById('reorderStatusFilter') || {}).value || 'pending';
       const sortVal = (document.getElementById('reorderSortFilter') || {}).value || 'spent_desc';
+      const dailyCap = parseInt((document.getElementById('reorderDailyLimit') || {}).value || '10', 10) || 0;
       const hideMoney = isMoneyHidden();
+
+      // Count how many customers were ALREADY marked contacted TODAY per channel (across all customers)
+      const sentTodayByCh = {};
+      let sentTodayTotalAll = 0;
+      const rmapAll = STATE.reorder_contacted || {};
+      for (const c of (STATE.customers || [])) {
+        const rec = rmapAll[c.customer_key];
+        if (rec && rec.date === todayIso) {
+          const ch = String(c.channel || 'ไม่ระบุเพจ').trim() || 'ไม่ระบุเพจ';
+          sentTodayByCh[ch] = (sentTodayByCh[ch] || 0) + 1;
+          sentTodayTotalAll += 1;
+        }
+      }
 
       // Build channel dropdown options once/freshly from customers within 15-120 days
       const chCounts = {};
@@ -5294,14 +5331,15 @@
         }
       }
       if (chSel) {
-        const sortedCh = Object.entries(chCounts).sort((a, b) => b[1] - a[1]);
+        const sortedCh = Object.entries(chCounts).sort((a, b) => (_reorderChannelRank(a[0]) - _reorderChannelRank(b[0])) || (b[1] - a[1]));
         chSel.innerHTML = `<option value="">ทุกเพจ / ทุกช่องทาง</option>` +
           sortedCh.map(([ch, cnt]) => `<option value="${esc(ch)}"${ch === prevCh ? ' selected' : ''}>${esc(ch)} (${fmtInt(cnt)})</option>`).join('');
         if (prevCh && !chCounts[prevCh]) chSel.value = '';
       }
       const chFilter = chSel ? chSel.value : '';
 
-      const inWindow = [];
+      // First pass: all customers matching window + search across ALL channels (for per-page daily quota cards!)
+      const allWindowItems = [];
       for (const c of (STATE.customers || [])) {
         const d = _daysBetweenIso(c.last_order_date, todayIso);
         if (d === null || d < 0) continue;
@@ -5312,16 +5350,92 @@
         else if (winVal === '30-120') okWin = (d >= 30 && d <= 120);
         else if (winVal === 'onetime_30_90') okWin = (d >= 30 && d <= 90 && Number(c.order_count || 0) === 1);
         if (!okWin) continue;
-        const ch = String(c.channel || 'ไม่ระบุเพจ').trim() || 'ไม่ระบุเพจ';
-        if (chFilter && ch !== chFilter) continue;
         if (q) {
           const hay = `${c.fb} ${c.recipient} ${c.phone} ${c.channel} ${c.last_job || ''}`.toLowerCase();
           if (!hay.includes(q)) continue;
         }
+        const ch = String(c.channel || 'ไม่ระบุเพจ').trim() || 'ไม่ระบุเพจ';
         const rec = _isReorderContactedForCycle(c);
-        inWindow.push({ c, daysAgo: d, contactedRec: rec });
+        allWindowItems.push({ c, ch, daysAgo: d, contactedRec: rec });
       }
 
+      // Per-page summary for daily quota cards
+      const pageSummaryMap = {};
+      for (const it of allWindowItems) {
+        const ps = pageSummaryMap[it.ch] || (pageSummaryMap[it.ch] = { ch: it.ch, total: 0, pending: 0, sentToday: sentTodayByCh[it.ch] || 0 });
+        ps.total += 1;
+        if (!it.contactedRec) ps.pending += 1;
+      }
+      // Include any channel that was already sent today even if 0 pending left in this window
+      for (const [ch, cnt] of Object.entries(sentTodayByCh)) {
+        if (!pageSummaryMap[ch] && cnt > 0) {
+          pageSummaryMap[ch] = { ch, total: cnt, pending: 0, sentToday: cnt };
+        }
+      }
+      const pageSummaries = Object.values(pageSummaryMap)
+        .filter(ps => ps.pending > 0 || ps.sentToday > 0)
+        .sort((a, b) => (_reorderChannelRank(a.ch) - _reorderChannelRank(b.ch)) || (b.pending - a.pending));
+
+      const totalQuotaToday = dailyCap > 0
+        ? pageSummaries.reduce((s, ps) => s + Math.min(dailyCap, ps.sentToday + ps.pending), 0)
+        : pageSummaries.reduce((s, ps) => s + ps.sentToday + ps.pending, 0);
+
+      // Render Interactive Per-Page Daily Quota Cards
+      const cardsBox = document.getElementById('reorderDailyPageCards');
+      if (cardsBox) {
+        const allSelected = !chFilter;
+        const allCardHtml = `
+          <div onclick="selectReorderChannel('')" style="cursor:pointer;padding:8px 11px;border-radius:10px;border:2px solid ${allSelected ? '#2563eb' : '#cbd5e1'};background:${allSelected ? '#eff6ff' : '#ffffff'};min-width:142px;transition:0.15s;">
+            <div style="font-size:12px;font-weight:800;color:${allSelected ? '#1d4ed8' : '#0f172a'};display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <span>📋 ทุกเพจรวม</span>
+              ${allSelected ? '<span style="font-size:10px;background:#2563eb;color:#fff;padding:1px 5px;border-radius:999px;">เลือกอยู่</span>' : ''}
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-top:3px;">วันนี้ ${fmtInt(sentTodayTotalAll)} / ${fmtInt(totalQuotaToday)} คน</div>
+            <div style="font-size:10.5px;color:#64748b;margin-top:1px;">${dailyCap > 0 ? `แยกคิวเพจละ ${dailyCap} คน` : `ทั้งหมด ${fmtInt(pageSummaries.length)} เพจ`}</div>
+          </div>
+        `;
+        const pageCardsHtml = pageSummaries.map(ps => {
+          const isSel = chFilter === ps.ch;
+          const cap = dailyCap > 0 ? dailyCap : (ps.sentToday + ps.pending);
+          const doneToday = dailyCap > 0 && ps.sentToday >= dailyCap;
+          const remToday = dailyCap > 0 ? Math.max(0, Math.min(ps.pending, dailyCap - ps.sentToday)) : ps.pending;
+          const pct = cap > 0 ? Math.min(100, Math.round((ps.sentToday / cap) * 100)) : 0;
+          const isLine = ps.ch.toLowerCase().includes('line');
+          const icon = isLine ? '💚' : '📘';
+          const borderCol = isSel ? '#2563eb' : (doneToday ? '#22c55e' : '#e2e8f0');
+          const bgCol = isSel ? '#eff6ff' : (doneToday ? '#f0fdf4' : '#ffffff');
+          const chSafe = esc(ps.ch).replace(/'/g, "\\'");
+          return `
+            <div onclick="selectReorderChannel('${chSafe}')" style="cursor:pointer;padding:8px 11px;border-radius:10px;border:2px solid ${borderCol};background:${bgCol};min-width:142px;transition:0.15s;">
+              <div style="font-size:12px;font-weight:800;color:${doneToday ? '#15803d' : (isSel ? '#1d4ed8' : '#0f172a')};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(ps.ch)}">
+                ${icon} ${esc(ps.ch)}
+              </div>
+              <div style="font-size:12.5px;font-weight:800;color:${doneToday ? '#16a34a' : '#1e293b'};margin-top:3px;">
+                ${doneToday
+                  ? `✅ ครบวันนี้ (${ps.sentToday}/${cap})`
+                  : (dailyCap > 0 ? `วันนี้ ${ps.sentToday}/${cap} • เหลือ ${remToday}` : `รอทัก ${fmtInt(ps.pending)} คน`)}
+              </div>
+              <div style="height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:4px 0 3px;">
+                <div style="width:${pct}%;height:100%;background:${doneToday ? '#16a34a' : '#2563eb'};border-radius:999px;"></div>
+              </div>
+              <div style="font-size:10.5px;color:#64748b;">ค้างในคิวทั้งหมด ${fmtInt(ps.pending)} คน</div>
+            </div>
+          `;
+        }).join('');
+        cardsBox.innerHTML = `
+          <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <div style="font-size:12.5px;font-weight:800;color:#0f172a;">📆 แยกคิวส่งวันนี้ตามเพจ <span style="font-weight:500;color:#64748b;">(คลิกที่เพจเพื่อเลือกส่งทีละเพจ • ระบบนับยอดที่กด "✅ ทักแล้ว" วันนี้ให้อัตโนมัติ)</span></div>
+              <div style="font-size:11.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 9px;border-radius:999px;">วันที่ ${esc(todayIso)} • ส่งไปแล้ววันนี้ ${fmtInt(sentTodayTotalAll)} คน</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;">
+              ${allCardHtml}${pageCardsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      const inWindow = chFilter ? allWindowItems.filter(x => x.ch === chFilter) : allWindowItems;
       const pendingTotal = inWindow.filter(x => !x.contactedRec).length;
       const contactedTotal = inWindow.filter(x => !!x.contactedRec).length;
       const sumSpentAll = inWindow.reduce((s, x) => s + Number(x.c.total_spent || 0), 0);
@@ -5332,14 +5446,14 @@
       if (miniBox) {
         miniBox.innerHTML = `
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
-            <div style="font-size:11.5px;color:#1e40af;font-weight:600;">⏳ รอแอดมินทักซ้ำ</div>
+            <div style="font-size:11.5px;color:#1e40af;font-weight:600;">⏳ รอแอดมินทักซ้ำ${chFilter ? ' (' + esc(chFilter) + ')' : ''}</div>
             <div style="font-size:20px;font-weight:800;color:#1d4ed8;">${fmtInt(pendingTotal)} คน</div>
             <div style="font-size:11px;color:#64748b;">จากกลุ่มนี้ทั้งหมด ${fmtInt(inWindow.length)} คน</div>
           </div>
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;">
             <div style="font-size:11.5px;color:#166534;font-weight:600;">✅ ทักซ้ำไปแล้ว</div>
             <div style="font-size:20px;font-weight:800;color:#15803d;">${fmtInt(contactedTotal)} คน</div>
-            <div style="font-size:11px;color:#64748b;">คืบหน้า ${inWindow.length ? ((contactedTotal / inWindow.length) * 100).toFixed(1) : '0.0'}%</div>
+            <div style="font-size:11px;color:#64748b;">วันนี้ ${fmtInt(chFilter ? (sentTodayByCh[chFilter] || 0) : sentTodayTotalAll)} คน • คืบหน้า ${inWindow.length ? ((contactedTotal / inWindow.length) * 100).toFixed(1) : '0.0'}%</div>
           </div>
           ${hideMoney ? '' : `
           <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
@@ -5356,44 +5470,48 @@
         `;
       }
 
+      const sortItems = (arr) => {
+        if (sortVal === 'spent_desc') {
+          arr.sort((a, b) => (b.c.total_spent - a.c.total_spent) || (b.c.order_count - a.c.order_count));
+        } else if (sortVal === 'orders_desc') {
+          arr.sort((a, b) => (b.c.order_count - a.c.order_count) || (b.c.total_spent - a.c.total_spent));
+        } else {
+          arr.sort((a, b) => (a.daysAgo - b.daysAgo) || (b.c.total_spent - a.c.total_spent));
+        }
+        return arr;
+      };
+
       let rows = inWindow.filter(x => {
         if (statusVal === 'pending') return !x.contactedRec;
         if (statusVal === 'contacted') return !!x.contactedRec;
         return true;
       });
-      if (sortVal === 'spent_desc') {
-        rows.sort((a, b) => (b.c.total_spent - a.c.total_spent) || (b.c.order_count - a.c.order_count));
-      } else if (sortVal === 'orders_desc') {
-        rows.sort((a, b) => (b.c.order_count - a.c.order_count) || (b.c.total_spent - a.c.total_spent));
-      } else {
-        rows.sort((a, b) => (a.daysAgo - b.daysAgo) || (b.c.total_spent - a.c.total_spent));
-      }
+      sortItems(rows);
 
       const thead = document.getElementById('reorderTableHead');
       const tbody = document.getElementById('reorderTableBody');
       if (!thead || !tbody) return;
 
-      const sliceRows = rows.slice(0, 300);
-      if (isMobileView()) {
-        thead.innerHTML = `
-          <tr>
-            <th style="width:52%;">ลูกค้า • งานล่าสุด • เพจ</th>
-            <th class="text-right" style="width:48%;">ยอดเดิม & ปุ่มทักซ้ำ</th>
-          </tr>
-        `;
-        tbody.innerHTML = sliceRows.map(({ c, daysAgo, contactedRec }) => {
-          const ckSafe = esc(c.customer_key).replace(/'/g, "\\'");
-          const lastJob = c.last_job || (c.orders && c.orders[0] && c.orders[0].job) || '-';
-          const vipBadge = Number(c.order_count || 0) >= 2
-            ? `<span class="badge b-purple">⭐ ขาประจำ ${fmtInt(c.order_count)} ครั้ง</span>`
-            : `<span class="badge b-blue">1 ครั้ง</span>`;
+      const useDailyGrouped = (dailyCap > 0 && statusVal === 'pending' && !q);
+      const mobile = isMobileView();
+      const colSpan = mobile ? 2 : (hideMoney ? 7 : 8);
+
+      // Helper to render one customer row (with optional daily slot #1..#10 badge)
+      const renderOneRow = ({ c, daysAgo, contactedRec }, slotNum) => {
+        const ckSafe = esc(c.customer_key).replace(/'/g, "\\'");
+        const lastJob = c.last_job || (c.orders && c.orders[0] && c.orders[0].job) || '-';
+        const vipBadge = Number(c.order_count || 0) >= 2
+          ? `<span class="badge b-purple">⭐ ขาประจำ ${fmtInt(c.order_count)} ครั้ง</span>`
+          : `<span class="badge b-blue">1 ครั้ง</span>`;
+        const slotTag = slotNum ? `<span style="display:inline-block;background:#dbeafe;color:#1d4ed8;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;margin-right:4px;">#${slotNum}</span>` : '';
+        if (mobile) {
           const modeBadge = _isSqmChannel(c.channel)
             ? `<span class="badge b-amber">ตร.ม.</span>`
             : `<span class="badge b-gray">แผ่น 25฿</span>`;
           return `
             <tr style="${contactedRec ? 'background:#f0fdf4;' : ''}">
               <td>
-                <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">👤 ${esc(c.fb)}</div>
+                <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">${slotTag}👤 ${esc(c.fb)}</div>
                 <div style="font-size:11px;color:#334155;margin-top:2px;">🏷️ ${esc(lastJob)}</div>
                 <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${esc(c.channel || '-')} ${modeBadge} ${vipBadge}</div>
                 <div style="font-size:10.5px;color:#b45309;font-weight:600;margin-top:2px;">⏱️ สั่งล่าสุด ${esc(c.last_order_date)} (ผ่านมา ${daysAgo} วัน)</div>
@@ -5413,7 +5531,59 @@
               </td>
             </tr>
           `;
-        }).join('') || `<tr><td colspan="2" class="text-center" style="padding:20px;color:var(--muted);">🎉 ไม่มีลูกค้าค้างทักในช่วงเวลานี้แล้วครับ</td></tr>`;
+        }
+        const dayBadgeCls = daysAgo >= 45 ? 'b-red' : (daysAgo >= 30 ? 'b-amber' : 'b-green');
+        return `
+          <tr style="${contactedRec ? 'background:#f0fdf4;' : ''}">
+            <td>
+              <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">${slotTag}👤 ${esc(c.fb)}</div>
+              ${c.recipient ? `<div style="font-size:11.5px;color:#475569;">ผู้รับ: ${esc(c.recipient)}</div>` : ''}
+              ${c.phone ? `<div style="font-size:11px;color:var(--muted);">📞 ${esc(c.phone)}</div>` : ''}
+            </td>
+            <td>
+              <div style="font-weight:600;">${esc(c.channel || '-')}</div>
+              <div style="font-size:10.5px;color:var(--muted);">${_isSqmChannel(c.channel) ? 'โปรตร.ม. 360฿ (9 ขั้น)' : 'โปรแผ่น 25฿ / 999฿ / 1,999฿'}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(lastJob)}">${esc(lastJob)}</div>
+              ${c.last_size ? `<div style="font-size:11px;color:var(--muted);">ขนาด: ${esc(c.last_size)}</div>` : ''}
+            </td>
+            <td class="text-center">
+              <div style="font-weight:600;">${esc(c.last_order_date)}</div>
+              <span class="badge ${dayBadgeCls}" style="margin-top:2px;">${daysAgo} วันที่แล้ว</span>
+            </td>
+            <td class="text-center">
+              <div>${vipBadge}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">รวม ${fmtInt(c.total_sheets)} แผ่น</div>
+            </td>
+            ${hideMoney ? '' : `<td class="text-right" style="font-weight:800;color:var(--success);">฿${fmtMoney(c.total_spent)}</td>`}
+            <td class="text-center">
+              ${contactedRec
+                ? `<span class="badge b-green">✅ ทักแล้ว</span><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${esc(contactedRec.date)}</div>`
+                : `<span class="badge b-gray">⏳ รอทัก</span>`}
+            </td>
+            <td class="text-right">
+              <div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>
+                ${canUserEdit() ? (
+                  contactedRec
+                    ? `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', false)">↩️ ยกเลิก</button>`
+                    : `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', true)">✅ ทักแล้ว</button>`
+                ) : ''}
+                <button class="btn btn-outline btn-sm" onclick="openCustomerHistoryByKey('${ckSafe}')">🔍</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      };
+
+      if (mobile) {
+        thead.innerHTML = `
+          <tr>
+            <th style="width:52%;">ลูกค้า • งานล่าสุด • เพจ</th>
+            <th class="text-right" style="width:48%;">ยอดเดิม & ปุ่มทักซ้ำ</th>
+          </tr>
+        `;
       } else {
         thead.innerHTML = `
           <tr>
@@ -5427,56 +5597,62 @@
             <th class="text-right">ลงมือทักซ้ำ</th>
           </tr>
         `;
-        tbody.innerHTML = sliceRows.map(({ c, daysAgo, contactedRec }) => {
-          const ckSafe = esc(c.customer_key).replace(/'/g, "\\'");
-          const lastJob = c.last_job || (c.orders && c.orders[0] && c.orders[0].job) || '-';
-          const vipBadge = Number(c.order_count || 0) >= 2
-            ? `<span class="badge b-purple">⭐ ขาประจำ ${fmtInt(c.order_count)} ครั้ง</span>`
-            : `<span class="badge b-blue">1 ครั้ง</span>`;
-          const dayBadgeCls = daysAgo >= 45 ? 'b-red' : (daysAgo >= 30 ? 'b-amber' : 'b-green');
-          return `
-            <tr style="${contactedRec ? 'background:#f0fdf4;' : ''}">
-              <td>
-                <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">👤 ${esc(c.fb)}</div>
-                ${c.recipient ? `<div style="font-size:11.5px;color:#475569;">ผู้รับ: ${esc(c.recipient)}</div>` : ''}
-                ${c.phone ? `<div style="font-size:11px;color:var(--muted);">📞 ${esc(c.phone)}</div>` : ''}
-              </td>
-              <td>
-                <div style="font-weight:600;">${esc(c.channel || '-')}</div>
-                <div style="font-size:10.5px;color:var(--muted);">${_isSqmChannel(c.channel) ? 'โปรตร.ม. 360฿' : 'โปรแผ่น 25฿ / 999฿'}</div>
-              </td>
-              <td>
-                <div style="font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(lastJob)}">${esc(lastJob)}</div>
-                ${c.last_size ? `<div style="font-size:11px;color:var(--muted);">ขนาด: ${esc(c.last_size)}</div>` : ''}
-              </td>
-              <td class="text-center">
-                <div style="font-weight:600;">${esc(c.last_order_date)}</div>
-                <span class="badge ${dayBadgeCls}" style="margin-top:2px;">${daysAgo} วันที่แล้ว</span>
-              </td>
-              <td class="text-center">
-                <div>${vipBadge}</div>
-                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">รวม ${fmtInt(c.total_sheets)} แผ่น</div>
-              </td>
-              ${hideMoney ? '' : `<td class="text-right" style="font-weight:800;color:var(--success);">฿${fmtMoney(c.total_spent)}</td>`}
-              <td class="text-center">
-                ${contactedRec
-                  ? `<span class="badge b-green">✅ ทักแล้ว</span><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${esc(contactedRec.date)}</div>`
-                  : `<span class="badge b-gray">⏳ รอทัก</span>`}
-              </td>
-              <td class="text-right">
-                <div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;">
-                  <button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>
-                  ${canUserEdit() ? (
-                    contactedRec
-                      ? `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', false)">↩️ ยกเลิก</button>`
-                      : `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', true)">✅ ทักแล้ว</button>`
-                  ) : ''}
-                  <button class="btn btn-outline btn-sm" onclick="openCustomerHistoryByKey('${ckSafe}')">🔍</button>
+      }
+
+      if (useDailyGrouped) {
+        // Group pending rows by Page and show ONLY each Page's remaining daily quota!
+        const grouped = {};
+        for (const item of rows) {
+          (grouped[item.ch] = grouped[item.ch] || []).push(item);
+        }
+        const targetChannels = chFilter
+          ? [chFilter]
+          : Object.keys(grouped).sort((a, b) => (_reorderChannelRank(a) - _reorderChannelRank(b)) || (grouped[b].length - grouped[a].length));
+
+        const htmlParts = [];
+        for (const ch of targetChannels) {
+          const list = grouped[ch] || [];
+          const sentToday = sentTodayByCh[ch] || 0;
+          const remToday = Math.max(0, dailyCap - sentToday);
+          const isLine = ch.toLowerCase().includes('line');
+          const icon = isLine ? '💚' : '📘';
+          const chSafe = esc(ch).replace(/'/g, "\\'");
+
+          if (remToday === 0) {
+            if (chFilter) {
+              htmlParts.push(`
+                <tr>
+                  <td colspan="${colSpan}" style="background:#f0fdf4;border:1px solid #86efac;padding:18px;text-align:center;color:#15803d;font-weight:700;">
+                    🎉 ${icon} ${esc(ch)} ส่งครบโควต้าวันนี้แล้ว (${sentToday}/${dailyCap} คน)! เพื่อกันสแปม Facebook แนะนำพักไว้ส่งต่อพรุ่งนี้ หรือปรับโควต้าด้านบนได้ครับ
+                  </td>
+                </tr>
+              `);
+            }
+            continue;
+          }
+          if (!list.length) continue;
+          const batch = list.slice(0, remToday);
+          htmlParts.push(`
+            <tr style="background:#e0f2fe;">
+              <td colspan="${colSpan}" style="padding:8px 12px;border-top:2px solid #93c5fd;border-bottom:1px solid #bae6fd;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <div style="font-weight:800;color:#0c4a6e;font-size:13px;">
+                    ${icon} ${esc(ch)} — คัดมาให้ส่งวันนี้ ${batch.length} คน <span style="font-weight:600;color:#0369a1;">(ทักไปแล้ววันนี้ ${sentToday}/${dailyCap} • ค้างทั้งหมด ${fmtInt(list.length)} คน)</span>
+                  </div>
+                  ${!chFilter ? `<button class="btn btn-outline btn-sm" style="background:#fff;padding:2px 8px;font-size:11.5px;" onclick="selectReorderChannel('${chSafe}')">เปิดเฉพาะเพจนี้ →</button>` : ''}
                 </div>
               </td>
             </tr>
-          `;
-        }).join('') || `<tr><td colspan="${hideMoney ? 7 : 8}" class="text-center" style="padding:24px;color:var(--muted);">🎉 ไม่มีลูกค้าค้างทักในช่วงเวลานี้แล้วครับ</td></tr>`;
+          `);
+          batch.forEach((item, idx) => {
+            htmlParts.push(renderOneRow(item, sentToday + idx + 1));
+          });
+        }
+        tbody.innerHTML = htmlParts.join('') || `<tr><td colspan="${colSpan}" class="text-center" style="padding:24px;color:#15803d;font-weight:700;">🎉 ส่งครบโควต้าทุกเพจของวันนี้แล้วครับ! พรุ่งนี้ระบบจะคัดชุดใหม่ขึ้นมาให้อัตโนมัติ</td></tr>`;
+      } else {
+        const sliceRows = rows.slice(0, 300);
+        tbody.innerHTML = sliceRows.map(item => renderOneRow(item, 0)).join('')
+          || `<tr><td colspan="${colSpan}" class="text-center" style="padding:24px;color:var(--muted);">🎉 ไม่มีลูกค้าค้างทักในช่วงเวลานี้แล้วครับ</td></tr>`;
       }
     }
 
