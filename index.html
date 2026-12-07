@@ -5262,6 +5262,110 @@
       _showQuickToast(`📋 ก๊อปข้อความทักซ้ำ (${tierTag} • บิลอ้างอิง ฿${fmtInt(refAmt)}) ของ "${c.fb}" เรียบร้อย!`);
     }
 
+    const _ERP_CHANNEL_TO_FB_PAGE_ID = {
+      'เพจ ST': '297659380413084',
+      'STprint': '297659380413084',
+      'เพจ PLP': '424277964111915',
+      'PLP': '424277964111915',
+      'เพจ ถูกดีจริง': '2134963586814174',
+      'ถูกดีจริง': '2134963586814174',
+      'เพจ โรงงาน25': '148921648295057',
+      'โรงงานสติ๊กเกอร์25': '148921648295057',
+      'ปริ้นฉลาก': '370986733733979',
+      'เพจ ปริ้นฉลาก': '370986733733979',
+      'เพจ ถูกเว้ย25': '422533885258823',
+      'ถูกเว้ย25': '422533885258823',
+      'พิมพ์สวยการพิมพ์': '104787418986336',
+      'เพจ ฉลาก25': '1348445398350971',
+      'ฉลาก25': '1348445398350971',
+      'เพจ Stik25': '1351106684742201',
+      'Stik25': '1351106684742201',
+    };
+
+    function _getFbPageIdForChannel(ch) {
+      const clean = String(ch || '').replace(/ู+/g, 'ู').trim();
+      if (!clean || clean.toLowerCase().includes('line')) return '';
+      if (_ERP_CHANNEL_TO_FB_PAGE_ID[clean]) return _ERP_CHANNEL_TO_FB_PAGE_ID[clean];
+      const low = clean.toLowerCase();
+      for (const [k, pid] of Object.entries(_ERP_CHANNEL_TO_FB_PAGE_ID)) {
+        if (low.includes(k.toLowerCase()) || k.toLowerCase().includes(low)) return pid;
+      }
+      return '';
+    }
+
+    async function openReorderMbsChat(ckey) {
+      const c = (STATE.customers || []).find(x => x.customer_key === ckey);
+      if (!c) return;
+      const days = _daysBetweenIso(c.last_order_date, _getBkkTodayIso());
+      const msg = buildReorderScript(c, days);
+      // 1. Always copy to clipboard first as instant 100% fallback
+      try {
+        await navigator.clipboard.writeText(msg);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      const fallbackPageId = _getFbPageIdForChannel(c.channel);
+      if (!fallbackPageId) {
+        _showQuickToast(`📋 ช่องทาง "${c.channel || 'Line'}" ก๊อปข้อความของ "${c.fb}" ให้แล้ว นำไปวางส่งได้เลย!`);
+        return;
+      }
+
+      // 2. Open/reuse single named Meta Business Suite tab synchronously (never blocked by popup blocker!)
+      const win = window.open('about:blank', 'stprint_mbs_chat');
+      if (win) {
+        try {
+          win.document.title = `กำลังเปิดแชท ${c.fb || ''}...`;
+          win.document.body.innerHTML = `<div style="font-family:Segoe UI,Tahoma,sans-serif;padding:40px;text-align:center;color:#0f172a;"><h2>💬 กำลังเปิดแชท Meta Business Suite ของ "${esc(c.fb || '')}"...</h2><p style="color:#475569;">ระบบกำลังค้นหารหัสแชทลูกค้าและเตรียมข้อความให้สักครู่ครับ</p></div>`;
+        } catch (_) {}
+      }
+
+      let pageId = fallbackPageId;
+      let psid = '';
+      try {
+        const r = await fetch('/api/customer/open_mbs_chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customer_key: c.customer_key, fb: c.fb, channel: c.channel })
+        });
+        const res = await r.json();
+        if (res && res.ok) {
+          if (res.page_id) pageId = res.page_id;
+          if (res.psid) psid = res.psid;
+        }
+      } catch (_) {}
+
+      const hashParams = new URLSearchParams();
+      hashParams.set('st_draft', msg);
+      let mbsUrl = '';
+      if (psid) {
+        mbsUrl = `https://business.facebook.com/latest/inbox/all?asset_id=${encodeURIComponent(pageId)}&selected_item_id=${encodeURIComponent(psid)}&mailbox_id=${encodeURIComponent(pageId)}#${hashParams.toString()}`;
+      } else {
+        if (c.fb && c.fb !== 'ไม่ระบุชื่อ') hashParams.set('st_search', c.fb);
+        mbsUrl = `https://business.facebook.com/latest/inbox/all?asset_id=${encodeURIComponent(pageId)}#${hashParams.toString()}`;
+      }
+
+      if (win) {
+        win.location.href = mbsUrl;
+        try { win.focus(); } catch (_) {}
+      } else {
+        window.open(mbsUrl, '_blank');
+      }
+
+      if (psid) {
+        _showQuickToast(`💬 เปิดห้องแชท "${c.fb}" บน Meta Business Suite + เตรียมข้อความแล้ว! (กด Enter ส่งได้เลย / หรือ Ctrl+V)`);
+      } else {
+        _showQuickToast(`💬 เปิดกล่องข้อความเพจ + ก๊อปข้อความของ "${c.fb}" แล้ว! (ค้นชื่อลูกค้าแล้วกด Ctrl+V ส่งได้เลย)`);
+      }
+    }
+
     async function toggleReorderContacted(ckey, markContacted) {
       if (!canUserEdit()) { alert('บัญชีของคุณเป็นสิทธิ์ดูอย่างเดียว (View Only) ไม่สามารถบันทึกการทักซ้ำได้ครับ'); return; }
       const byName = (CURRENT_USER && (CURRENT_USER.display_name || CURRENT_USER.username)) || '';
@@ -5521,7 +5625,10 @@
                 ${hideMoney ? '' : `<div style="font-weight:800;color:var(--success);font-size:13.5px;">฿${fmtMoney(c.total_spent)}</div>`}
                 <div style="font-size:10.5px;color:var(--muted);">รวม ${fmtInt(c.total_sheets)} แผ่น</div>
                 <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;align-items:flex-end;">
-                  <button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>
+                  ${_getFbPageIdForChannel(c.channel)
+                    ? `<button class="btn btn-primary btn-sm" onclick="openReorderMbsChat('${ckSafe}')">💬 เปิดแชท MBS</button>
+                       <button class="btn btn-outline btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความ</button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>`}
                   ${canUserEdit() ? (
                     contactedRec
                       ? `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', false)">✅ ทักแล้ว (${esc(contactedRec.date)}) • ยกเลิก</button>`
@@ -5564,7 +5671,10 @@
             </td>
             <td class="text-right">
               <div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>
+                ${_getFbPageIdForChannel(c.channel)
+                  ? `<button class="btn btn-primary btn-sm" onclick="openReorderMbsChat('${ckSafe}')" title="เปิดแชทลูกค้าบน Meta Business Suite + วางข้อความให้อัตโนมัติ (ไม่กดส่งเอง)">💬 เปิดแชท MBS</button>
+                     <button class="btn btn-outline btn-sm" onclick="copyReorderMessage('${ckSafe}')" title="ก๊อปข้อความอย่างเดียว">📋</button>`
+                  : `<button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>`}
                 ${canUserEdit() ? (
                   contactedRec
                     ? `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', false)">↩️ ยกเลิก</button>`
