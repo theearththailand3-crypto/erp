@@ -911,7 +911,8 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <select id="reorderWindowFilter" onchange="renderCustomerTab()">
-                <option value="30-60" selected>🔥 30–60 วัน (จังหวะสติ๊กเกอร์ใกล้หมด)</option>
+                <option value="30-60" selected>🔥 30–60 วัน + รอบ 2 ที่ครบพัก 30 วัน</option>
+                <option value="round2_ready">🔔 เฉพาะคิวทักรอบ 2 (เงียบครบ 30 วัน)</option>
                 <option value="61-90">⏰ 61–90 วัน (ดึงลูกค้ากลับ)</option>
                 <option value="15-29">⚡ 15–29 วัน (ร้านขายดีหมดไว)</option>
                 <option value="30-120">📅 30–120 วัน (ช่วงกว้างพิเศษ)</option>
@@ -921,9 +922,10 @@
                 <option value="">ทุกเพจ / ทุกช่องทาง</option>
               </select>
               <select id="reorderStatusFilter" onchange="renderCustomerTab()">
-                <option value="pending" selected>⏳ เฉพาะที่ยังไม่ทัก</option>
+                <option value="pending" selected>⏳ เฉพาะที่รอทัก (รอบ 1 + รอบ 2)</option>
                 <option value="all">📋 แสดงทั้งหมด</option>
-                <option value="contacted">✅ ทักแล้ว</option>
+                <option value="contacted">✅ ทักแล้ว / ครบ 2 รอบ</option>
+                <option value="muted">🔕 พัก/ไม่ทักอีก</option>
               </select>
               <select id="reorderSortFilter" onchange="renderCustomerTab()">
                 <option value="spent_desc" selected>💰 เรียงตามยอดซื้อสูงสุด</option>
@@ -2434,6 +2436,9 @@
         if (Array.isArray(cloudStore.reorder_history)) {
           merged.reorder_history = cloudStore.reorder_history.map(x => ({ ...x }));
         }
+        if (cloudStore.reorder_muted && typeof cloudStore.reorder_muted === 'object') {
+          merged.reorder_muted = { ...cloudStore.reorder_muted };
+        }
         if (Array.isArray(cloudStore.users) && cloudStore.users.length) {
           merged.users = cloudStore.users.map(x => ({ ...x }));
         }
@@ -2625,12 +2630,28 @@
         const ckey = String(body.customer_key || '').trim();
         if (ckey) {
           const bkkToday = _bkkDateIsoJs();
+          const prevLastDate = String(body.prev_last_order_date || '').trim();
           if (body.contacted === false) {
             const prevRec = st.reorder_contacted[ckey];
             const undoDate = (prevRec && prevRec.date) ? prevRec.date : bkkToday;
             delete st.reorder_contacted[ckey];
             st.reorder_history = st.reorder_history.filter(h => !(h && h.customer_key === ckey && h.date === undoDate));
+            const priorForCust = st.reorder_history.filter(h => h && h.customer_key === ckey && h.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+            if (priorForCust.length) {
+              const latestPrior = priorForCust[priorForCust.length - 1];
+              if (!prevLastDate || String(latestPrior.date) >= prevLastDate) {
+                st.reorder_contacted[ckey] = { ...latestPrior };
+              }
+            }
           } else {
+            const existing = st.reorder_contacted[ckey];
+            const sameCycle = !!(existing && existing.date && (!prevLastDate || String(existing.date) >= prevLastDate));
+            const reqRound = Number(body.round || 0);
+            let roundNum = 1;
+            if (reqRound === 1 || reqRound === 2) roundNum = reqRound;
+            else if (sameCycle && existing.date !== bkkToday) roundNum = Math.min(2, Number(existing.round || 1) + 1);
+            else if (sameCycle && existing.date === bkkToday) roundNum = Math.max(1, Number(existing.round || 1));
+            const round1Date = (roundNum >= 2 && sameCycle && existing) ? String(existing.round1_date || existing.date) : bkkToday;
             const rec = {
               id: `ro_${Date.now()}_${st.reorder_history.length}`,
               customer_key: ckey,
@@ -2639,13 +2660,31 @@
               by: body.by || '',
               note: body.note || '',
               channel: body.channel || '',
-              prev_last_order_date: body.prev_last_order_date || '',
+              prev_last_order_date: prevLastDate,
               prev_order_count: Number(body.prev_order_count || 0),
-              prev_ref_amt: Number(body.prev_ref_amt || 0)
+              prev_ref_amt: Number(body.prev_ref_amt || 0),
+              round: roundNum,
+              round1_date: round1Date
             };
             st.reorder_contacted[ckey] = rec;
             st.reorder_history = st.reorder_history.filter(h => !(h && h.customer_key === ckey && h.date === bkkToday));
             st.reorder_history.push(rec);
+          }
+        }
+      } else if (path === '/api/customer/reorder_mute') {
+        st.reorder_muted = st.reorder_muted || {};
+        const ckey = String(body.customer_key || '').trim();
+        if (ckey) {
+          if (body.muted === false) {
+            delete st.reorder_muted[ckey];
+          } else {
+            const bkkToday = _bkkDateIsoJs();
+            st.reorder_muted[ckey] = {
+              date: bkkToday,
+              ts: bkkToday + ' (Cloud)',
+              by: body.by || '',
+              reason: body.reason || ''
+            };
           }
         }
       } else if (path === '/api/admin_board/save_ads' && Array.isArray(body.ads)) {
@@ -3178,6 +3217,7 @@
       customers: [],
       reorder_contacted: {},
       reorder_history: [],
+      reorder_muted: {},
       material_breakdown: {},
       meta_ad_spend: null,
       users: DEFAULT_USERS_FALLBACK
@@ -5216,12 +5256,103 @@
       return Math.floor((t2 - t1) / 86400000);
     }
 
+    const REORDER_ROUND2_COOLDOWN_DAYS = 30;
+    const REORDER_MAX_ROUNDS = 2;
+
     function _isReorderContactedForCycle(c) {
       const rmap = STATE.reorder_contacted || {};
       const rec = rmap[c.customer_key];
       if (!rec || !rec.date) return null;
       if (c.last_order_date && rec.date < c.last_order_date) return null;
       return rec;
+    }
+
+    function _getReorderFollowUpState(c, todayIsoArg) {
+      const todayIso = todayIsoArg || _getBkkTodayIso();
+      const mmap = STATE.reorder_muted || {};
+      const mutedRec = mmap[c.customer_key] || null;
+      if (mutedRec) {
+        return {
+          state: 'muted',
+          mutedRec,
+          contactedRec: null,
+          roundDone: 0,
+          nextRound: 0,
+          isPending: false,
+          isRound2Ready: false,
+          isDoneMax: false,
+          daysSinceLastContact: null,
+          cooldownDaysLeft: 0,
+        };
+      }
+      const rec = _isReorderContactedForCycle(c);
+      if (!rec) {
+        return {
+          state: 'pending_r1',
+          mutedRec: null,
+          contactedRec: null,
+          roundDone: 0,
+          nextRound: 1,
+          isPending: true,
+          isRound2Ready: false,
+          isDoneMax: false,
+          daysSinceLastContact: null,
+          cooldownDaysLeft: 0,
+        };
+      }
+      // Count rounds in current order cycle (defensive cross-check with reorder_history)
+      let roundDone = Math.max(1, Number(rec.round || 1));
+      if (roundDone < REORDER_MAX_ROUNDS && Array.isArray(STATE.reorder_history) && STATE.reorder_history.length) {
+        const cycleDates = new Set();
+        for (const h of STATE.reorder_history) {
+          if (!h || h.customer_key !== c.customer_key || !h.date) continue;
+          if (!c.last_order_date || String(h.date) >= String(c.last_order_date)) {
+            cycleDates.add(String(h.date));
+          }
+        }
+        if (cycleDates.size > roundDone) roundDone = cycleDates.size;
+      }
+      const daysSince = _daysBetweenIso(rec.date, todayIso);
+      if (roundDone >= REORDER_MAX_ROUNDS) {
+        return {
+          state: 'done_max',
+          mutedRec: null,
+          contactedRec: rec,
+          roundDone,
+          nextRound: 0,
+          isPending: false,
+          isRound2Ready: false,
+          isDoneMax: true,
+          daysSinceLastContact: daysSince,
+          cooldownDaysLeft: 0,
+        };
+      }
+      if (daysSince !== null && daysSince >= REORDER_ROUND2_COOLDOWN_DAYS) {
+        return {
+          state: 'pending_r2',
+          mutedRec: null,
+          contactedRec: rec,
+          roundDone: 1,
+          nextRound: 2,
+          isPending: true,
+          isRound2Ready: true,
+          isDoneMax: false,
+          daysSinceLastContact: daysSince,
+          cooldownDaysLeft: 0,
+        };
+      }
+      return {
+        state: 'cooldown_r1',
+        mutedRec: null,
+        contactedRec: rec,
+        roundDone: 1,
+        nextRound: 2,
+        isPending: false,
+        isRound2Ready: false,
+        isDoneMax: false,
+        daysSinceLastContact: daysSince,
+        cooldownDaysLeft: Math.max(0, REORDER_ROUND2_COOLDOWN_DAYS - (daysSince || 0)),
+      };
     }
 
     function _showQuickToast(msg) {
@@ -5243,13 +5374,22 @@
       const todayIso = _getBkkTodayIso();
       if (btn) {
         let readyCount = 0;
+        let r2Count = 0;
         for (const c of (STATE.customers || [])) {
           const d = _daysBetweenIso(c.last_order_date, todayIso);
-          if (d !== null && d >= 30 && d <= 60 && !_isReorderContactedForCycle(c)) {
+          if (d === null || d < 0) continue;
+          const fu = _getReorderFollowUpState(c, todayIso);
+          if (!fu.isPending) continue;
+          if (fu.isRound2Ready && d <= 150) {
+            readyCount++;
+            r2Count++;
+          } else if (!fu.isRound2Ready && d >= 30 && d <= 60) {
             readyCount++;
           }
         }
-        btn.textContent = `🔁 คิวทักซ้ำลูกค้าเก่า 30–60 วัน (${fmtInt(readyCount)})`;
+        btn.textContent = r2Count > 0
+          ? `🔁 คิวทักซ้ำลูกค้าเก่า (${fmtInt(readyCount)} • 🔔รอบ 2: ${fmtInt(r2Count)})`
+          : `🔁 คิวทักซ้ำลูกค้าเก่า 30–60 วัน (${fmtInt(readyCount)})`;
       }
       const btnRoi = document.getElementById('btnViewReorderRoi');
       if (btnRoi) {
@@ -5289,7 +5429,7 @@
       };
     }
 
-    function buildReorderScript(c, daysAgo) {
+    function buildReorderScript(c, daysAgo, roundNum = 1) {
       const fbRaw = String(c.fb || '').trim();
       const firstToken = (fbRaw && fbRaw !== 'ไม่ระบุชื่อ') ? fbRaw.split(/\s+/)[0].slice(0, 24) : '';
       const namePart = firstToken ? ` ${firstToken}` : '';
@@ -5299,6 +5439,16 @@
       const isSqm = _isSqmChannel(chRaw);
       const dayPhrase = (daysAgo && daysAgo >= 20) ? `ประมาณ ${daysAgo} วันแล้ว` : 'รอบล่าสุด';
       const { refAmt } = _calcCustomerRefBill(c);
+
+      // Gentle, short, non-pushy Round 2 check-in script (after 30-day cooldown)
+      if (Number(roundNum) >= 2) {
+        const senderLabel = isSqm
+          ? 'ร้าน ST Print'
+          : (!chRaw
+            ? 'ร้านเรา'
+            : (/^line\b/i.test(chRaw) ? `ร้าน ${chRaw.replace(/^line\s*/i, '').trim()}` : `เพจ ${chRaw.replace(/^เพจ\s*/i, '').trim()}`));
+        return `สวัสดีค่าาพี่${namePart} 🥰 แวะมาทักเบาๆ จาก${senderLabel}นะคะ\nเผื่อช่วงนี้สติ๊กเกอร์${jobPart}ที่สั่งไปรอบก่อนใกล้หมดแล้ว\n✨ ทางร้านยังเก็บไฟล์แบบเดิมไว้ให้พร้อมสั่งพิมพ์ด่วนเหมือนเดิมเลยค่ะ (ไม่ต้องเสียเวลาขึ้นแบบใหม่)\nถ้าใกล้หมดเมื่อไหร่ หรืออยากเช็กโปรลูกค้าประจำ ทักแจ้งหนูได้เลยนะคะ ยินดีดูแลค่า 🙏💕`;
+      }
 
       if (isSqm) {
         let promoLine = '';
@@ -5364,8 +5514,11 @@
     async function copyReorderMessage(ckey) {
       const c = (STATE.customers || []).find(x => x.customer_key === ckey);
       if (!c) return;
-      const days = _daysBetweenIso(c.last_order_date, _getBkkTodayIso());
-      const msg = buildReorderScript(c, days);
+      const todayIso = _getBkkTodayIso();
+      const days = _daysBetweenIso(c.last_order_date, todayIso);
+      const fu = _getReorderFollowUpState(c, todayIso);
+      const roundNum = fu.isRound2Ready ? 2 : 1;
+      const msg = buildReorderScript(c, days, roundNum);
       try {
         await navigator.clipboard.writeText(msg);
       } catch (e) {
@@ -5377,6 +5530,10 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
+      }
+      if (roundNum >= 2) {
+        _showQuickToast(`🔔 ก๊อปข้อความทักรอบ 2 (สั้นสุภาพ หลังเงียบครบ 30 วัน) ของ "${c.fb}" เรียบร้อย!`);
+        return;
       }
       const { refAmt } = _calcCustomerRefBill(c);
       const isSqm = _isSqmChannel(c.channel);
@@ -5437,8 +5594,11 @@
     async function openReorderMbsChat(ckey) {
       const c = (STATE.customers || []).find(x => x.customer_key === ckey);
       if (!c) return;
-      const days = _daysBetweenIso(c.last_order_date, _getBkkTodayIso());
-      const msg = buildReorderScript(c, days);
+      const todayIso = _getBkkTodayIso();
+      const days = _daysBetweenIso(c.last_order_date, todayIso);
+      const fu = _getReorderFollowUpState(c, todayIso);
+      const roundNum = fu.isRound2Ready ? 2 : 1;
+      const msg = buildReorderScript(c, days, roundNum);
       // 1. Always copy to clipboard first as instant 100% fallback
       try {
         await navigator.clipboard.writeText(msg);
@@ -5492,11 +5652,13 @@
       }
     }
 
-    async function toggleReorderContacted(ckey, markContacted) {
+    async function toggleReorderContacted(ckey, markContacted, roundNum) {
       if (!canUserEdit()) { alert('บัญชีของคุณเป็นสิทธิ์ดูอย่างเดียว (View Only) ไม่สามารถบันทึกการทักซ้ำได้ครับ'); return; }
       const byName = (CURRENT_USER && (CURRENT_USER.display_name || CURRENT_USER.username)) || '';
       const cust = (STATE.customers || []).find(x => x.customer_key === ckey);
       const refInfo = cust ? _calcCustomerRefBill(cust) : { refAmt: 0 };
+      const fu = cust ? _getReorderFollowUpState(cust) : { nextRound: 1 };
+      const targetRound = Number(roundNum || fu.nextRound || 1);
       try {
         const r = await fetch('/api/customer/reorder_mark', {
           method: 'POST',
@@ -5505,6 +5667,7 @@
             customer_key: ckey,
             contacted: !!markContacted,
             by: byName,
+            round: targetRound,
             channel: cust ? (cust.channel || '') : '',
             prev_last_order_date: cust ? (cust.last_order_date || '') : '',
             prev_order_count: cust ? Number(cust.order_count || 0) : 0,
@@ -5515,7 +5678,42 @@
         if (res.ok && res.state) {
           STATE = res.state;
           renderCustomerTab();
-          _showQuickToast(markContacted ? '✅ บันทึก "ทักซ้ำแล้ว" + เริ่มจับผล Win-Back 14 วันเรียบร้อย' : '↩️ ยกเลิกสถานะทักซ้ำแล้ว');
+          if (!markContacted) {
+            _showQuickToast('↩️ ยกเลิกสถานะทักซ้ำเรียบร้อย');
+          } else if (targetRound >= 2) {
+            _showQuickToast('✅ บันทึก "ทักรอบ 2 แล้ว" — ครบ 2 รอบ ระบบจะหยุดทักอัตโนมัติ (ไม่ตื๊อลูกค้า)');
+          } else {
+            _showQuickToast('✅ บันทึก "ทักรอบ 1 แล้ว" — พัก 30 วัน + เริ่มจับผล Win-Back 14 วันเรียบร้อย');
+          }
+        }
+      } catch (e) {
+        alert('บันทึกไม่สำเร็จ: ' + e);
+      }
+    }
+
+    async function toggleReorderMute(ckey, muteFlag) {
+      if (!canUserEdit()) { alert('บัญชีของคุณเป็นสิทธิ์ดูอย่างเดียว (View Only) ไม่สามารถแก้ไขสถานะได้ครับ'); return; }
+      const cust = (STATE.customers || []).find(x => x.customer_key === ckey);
+      const byName = (CURRENT_USER && (CURRENT_USER.display_name || CURRENT_USER.username)) || '';
+      let reason = '';
+      if (muteFlag) {
+        const ans = prompt(`🔕 พัก/ไม่ทักลูกค้า "${cust ? cust.fb : ckey}" อีก\nระบุเหตุผลสั้นๆ (ปล่อยว่างได้ เช่น เลิกขาย / ไม่รับข้อความ):`, '');
+        if (ans === null) return; // user clicked Cancel
+        reason = String(ans || '').trim();
+      }
+      try {
+        const r = await fetch('/api/customer/reorder_mute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customer_key: ckey, muted: !!muteFlag, by: byName, reason })
+        });
+        const res = await r.json();
+        if (res.ok && res.state) {
+          STATE = res.state;
+          renderCustomerTab();
+          _showQuickToast(muteFlag
+            ? `🔕 พักการทัก "${cust ? cust.fb : ''}" เรียบร้อย (ดู/ปลดพักได้ที่ตัวกรอง "🔕 พัก/ไม่ทักอีก")`
+            : `🔔 ปลดพัก "${cust ? cust.fb : ''}" คืนเข้าคิวเรียบร้อย`);
         }
       } catch (e) {
         alert('บันทึกไม่สำเร็จ: ' + e);
@@ -5580,31 +5778,48 @@
 
       // First pass: all customers matching window + search across ALL channels (for per-page daily quota cards!)
       const allWindowItems = [];
+      let totalMutedCount = 0;
       for (const c of (STATE.customers || [])) {
+        const fu = _getReorderFollowUpState(c, todayIso);
+        if (fu.state === 'muted') totalMutedCount += 1;
         const d = _daysBetweenIso(c.last_order_date, todayIso);
-        if (d === null || d < 0) continue;
-        let okWin = false;
-        if (winVal === '30-60') okWin = (d >= 30 && d <= 60);
-        else if (winVal === '61-90') okWin = (d >= 61 && d <= 90);
-        else if (winVal === '15-29') okWin = (d >= 15 && d <= 29);
-        else if (winVal === '30-120') okWin = (d >= 30 && d <= 120);
-        else if (winVal === 'onetime_30_90') okWin = (d >= 30 && d <= 90 && Number(c.order_count || 0) === 1);
-        if (!okWin) continue;
+        if (statusVal === 'muted') {
+          if (fu.state !== 'muted') continue;
+        } else {
+          if (d === null || d < 0) continue;
+          let okWin = false;
+          if (winVal === 'round2_ready') {
+            okWin = (fu.isRound2Ready && d <= 150);
+          } else if (winVal === '30-60') {
+            okWin = (d >= 30 && d <= 60) || (fu.isRound2Ready && d <= 150);
+          } else if (winVal === '61-90') {
+            okWin = (d >= 61 && d <= 90) || (fu.isRound2Ready && d >= 61 && d <= 150);
+          } else if (winVal === '15-29') {
+            okWin = (d >= 15 && d <= 29);
+          } else if (winVal === '30-120') {
+            okWin = (d >= 30 && d <= 120) || (fu.isRound2Ready && d <= 150);
+          } else if (winVal === 'onetime_30_90') {
+            okWin = (d >= 30 && d <= 90 && Number(c.order_count || 0) === 1);
+          }
+          if (!okWin) continue;
+        }
         if (q) {
           const hay = `${c.fb} ${c.recipient} ${c.phone} ${c.channel} ${c.last_job || ''}`.toLowerCase();
           if (!hay.includes(q)) continue;
         }
         const ch = String(c.channel || 'ไม่ระบุเพจ').trim() || 'ไม่ระบุเพจ';
-        const rec = _isReorderContactedForCycle(c);
-        allWindowItems.push({ c, ch, daysAgo: d, contactedRec: rec });
+        allWindowItems.push({ c, ch, daysAgo: d !== null ? d : 0, contactedRec: fu.contactedRec, fu });
       }
 
       // Per-page summary for daily quota cards
       const pageSummaryMap = {};
       for (const it of allWindowItems) {
-        const ps = pageSummaryMap[it.ch] || (pageSummaryMap[it.ch] = { ch: it.ch, total: 0, pending: 0, sentToday: sentTodayByCh[it.ch] || 0 });
+        const ps = pageSummaryMap[it.ch] || (pageSummaryMap[it.ch] = { ch: it.ch, total: 0, pending: 0, round2: 0, sentToday: sentTodayByCh[it.ch] || 0 });
         ps.total += 1;
-        if (!it.contactedRec) ps.pending += 1;
+        if (it.fu.isPending) {
+          ps.pending += 1;
+          if (it.fu.isRound2Ready) ps.round2 += 1;
+        }
       }
       // Include any channel that was already sent today even if 0 pending left in this window
       for (const [ch, cnt] of Object.entries(sentTodayByCh)) {
@@ -5677,7 +5892,7 @@
               <div style="height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:4px 0 3px;">
                 <div style="width:${pct}%;height:100%;background:${doneToday ? '#16a34a' : '#2563eb'};border-radius:999px;"></div>
               </div>
-              <div style="font-size:10.5px;color:#64748b;">ค้างในคิวทั้งหมด ${fmtInt(ps.pending)} คน</div>
+              <div style="font-size:10.5px;color:#64748b;">ค้างในคิว ${fmtInt(ps.pending)} คน${ps.round2 > 0 ? ` • <span style="color:#b45309;font-weight:700;">🔔รอบ 2: ${fmtInt(ps.round2)}</span>` : ''}</div>
             </div>
           `;
         }).join('');
@@ -5695,8 +5910,10 @@
       }
 
       const inWindow = chFilter ? allWindowItems.filter(x => x.ch === chFilter) : allWindowItems;
-      const pendingTotal = inWindow.filter(x => !x.contactedRec).length;
-      const contactedTotal = inWindow.filter(x => !!x.contactedRec).length;
+      const pendingTotal = inWindow.filter(x => x.fu.isPending).length;
+      const round2ReadyTotal = inWindow.filter(x => x.fu.isRound2Ready).length;
+      const contactedTotal = inWindow.filter(x => x.fu.state === 'cooldown_r1' || x.fu.state === 'done_max').length;
+      const doneMaxTotal = inWindow.filter(x => x.fu.state === 'done_max').length;
       const sumSpentAll = inWindow.reduce((s, x) => s + Number(x.c.total_spent || 0), 0);
       const avgTicket = inWindow.length ? (sumSpentAll / Math.max(1, inWindow.reduce((s, x) => s + Math.max(1, Number(x.c.order_count || 1)), 0))) : 0;
       const estRevenue10Pct = pendingTotal * 0.10 * Math.max(320, avgTicket);
@@ -5707,12 +5924,12 @@
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
             <div style="font-size:11.5px;color:#1e40af;font-weight:600;">⏳ รอแอดมินทักซ้ำ${chFilter ? ' (' + esc(chFilter) + ')' : ''}</div>
             <div style="font-size:20px;font-weight:800;color:#1d4ed8;">${fmtInt(pendingTotal)} คน</div>
-            <div style="font-size:11px;color:#64748b;">จากกลุ่มนี้ทั้งหมด ${fmtInt(inWindow.length)} คน</div>
+            <div style="font-size:11px;color:#64748b;">${round2ReadyTotal > 0 ? `🔔 พร้อมทักรอบ 2: <strong style="color:#b45309;">${fmtInt(round2ReadyTotal)} คน</strong>` : `จากกลุ่มนี้ทั้งหมด ${fmtInt(inWindow.length)} คน`}</div>
           </div>
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;">
             <div style="font-size:11.5px;color:#166534;font-weight:600;">✅ ทักซ้ำไปแล้ว</div>
             <div style="font-size:20px;font-weight:800;color:#15803d;">${fmtInt(contactedTotal)} คน</div>
-            <div style="font-size:11px;color:#64748b;">วันนี้ ${fmtInt(chFilter ? (sentTodayByCh[chFilter] || 0) : sentTodayTotalAll)} คน • คืบหน้า ${inWindow.length ? ((contactedTotal / inWindow.length) * 100).toFixed(1) : '0.0'}%</div>
+            <div style="font-size:11px;color:#64748b;">วันนี้ ${fmtInt(chFilter ? (sentTodayByCh[chFilter] || 0) : sentTodayTotalAll)} คน${doneMaxTotal > 0 ? ` • ครบ 2 รอบ ${fmtInt(doneMaxTotal)}` : ''}${totalMutedCount > 0 ? ` • 🔕พัก ${fmtInt(totalMutedCount)}` : ''}</div>
           </div>
           ${hideMoney ? '' : `
           <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
@@ -5741,9 +5958,10 @@
       };
 
       let rows = inWindow.filter(x => {
-        if (statusVal === 'pending') return !x.contactedRec;
-        if (statusVal === 'contacted') return !!x.contactedRec;
-        return true;
+        if (statusVal === 'pending') return x.fu.isPending;
+        if (statusVal === 'contacted') return (x.fu.state === 'cooldown_r1' || x.fu.state === 'done_max');
+        if (statusVal === 'muted') return x.fu.state === 'muted';
+        return x.fu.state !== 'muted';
       });
       sortItems(rows);
 
@@ -5756,39 +5974,72 @@
       const colSpan = mobile ? 2 : (hideMoney ? 7 : 8);
 
       // Helper to render one customer row (with optional daily slot #1..#10 badge)
-      const renderOneRow = ({ c, daysAgo, contactedRec }, slotNum) => {
+      const renderOneRow = ({ c, daysAgo, contactedRec, fu }, slotNum) => {
         const ckSafe = esc(c.customer_key).replace(/'/g, "\\'");
         const lastJob = c.last_job || (c.orders && c.orders[0] && c.orders[0].job) || '-';
         const vipBadge = Number(c.order_count || 0) >= 2
           ? `<span class="badge b-purple">⭐ ขาประจำ ${fmtInt(c.order_count)} ครั้ง</span>`
           : `<span class="badge b-blue">1 ครั้ง</span>`;
         const slotTag = slotNum ? `<span style="display:inline-block;background:#dbeafe;color:#1d4ed8;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;margin-right:4px;">#${slotNum}</span>` : '';
+        const round2Pill = fu.isRound2Ready
+          ? `<span style="display:inline-block;background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;">🔔 รอบ 2 (เงียบ ${fu.daysSinceLastContact} วัน)</span>`
+          : '';
+        const rowBg = fu.state === 'muted'
+          ? 'background:#f1f5f9;opacity:0.86;'
+          : (fu.isRound2Ready
+            ? 'background:#fffbeb;'
+            : ((fu.state === 'cooldown_r1' || fu.state === 'done_max') ? 'background:#f0fdf4;' : ''));
+
+        const statusCellHtml = (() => {
+          if (fu.state === 'muted') {
+            const rsn = fu.mutedRec && fu.mutedRec.reason ? fu.mutedRec.reason : 'พักการทัก';
+            return `<span class="badge b-gray">🔕 พัก/ไม่ทักอีก</span><div style="font-size:10.5px;color:#64748b;margin-top:2px;">${esc(rsn)} (${esc((fu.mutedRec && fu.mutedRec.date) || '')})</div>`;
+          }
+          if (fu.state === 'pending_r2') {
+            return `<span class="badge b-amber">🔔 พร้อมทักรอบ 2</span><div style="font-size:10.5px;color:#b45309;margin-top:2px;">รอบ 1: ${esc(contactedRec.date)} (เงียบ ${fu.daysSinceLastContact} วัน)</div>`;
+          }
+          if (fu.state === 'done_max') {
+            return `<span class="badge b-green">⛔ ครบ 2 รอบแล้ว</span><div style="font-size:10.5px;color:#475569;margin-top:2px;">หยุดทักอัตโนมัติ • ${esc(contactedRec.date)}</div>`;
+          }
+          if (fu.state === 'cooldown_r1') {
+            return `<span class="badge b-green">✅ ทักรอบ 1 แล้ว</span><div style="font-size:10.5px;color:#64748b;margin-top:2px;">${esc(contactedRec.date)} • พักรอ ${fu.cooldownDaysLeft} วัน</div>`;
+          }
+          return `<span class="badge b-gray">⏳ รอทัก</span>`;
+        })();
+
         if (mobile) {
           const modeBadge = _isSqmChannel(c.channel)
             ? `<span class="badge b-amber">ตร.ม.</span>`
             : `<span class="badge b-gray">แผ่น 25฿</span>`;
           return `
-            <tr style="${contactedRec ? 'background:#f0fdf4;' : ''}">
+            <tr style="${rowBg}">
               <td>
-                <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">${slotTag}👤 ${esc(c.fb)}</div>
+                <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">${slotTag}👤 ${esc(c.fb)}${round2Pill}</div>
                 <div style="font-size:11px;color:#334155;margin-top:2px;">🏷️ ${esc(lastJob)}</div>
                 <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${esc(c.channel || '-')} ${modeBadge} ${vipBadge}</div>
                 <div style="font-size:10.5px;color:#b45309;font-weight:600;margin-top:2px;">⏱️ สั่งล่าสุด ${esc(c.last_order_date)} (ผ่านมา ${daysAgo} วัน)</div>
+                <div style="margin-top:3px;">${statusCellHtml}</div>
                 ${c.phone ? `<div style="font-size:10.5px;color:var(--muted);">📞 ${esc(c.phone)}</div>` : ''}
               </td>
               <td class="text-right">
                 ${hideMoney ? '' : `<div style="font-weight:800;color:var(--success);font-size:13.5px;">฿${fmtMoney(c.total_spent)}</div>`}
                 <div style="font-size:10.5px;color:var(--muted);">รวม ${fmtInt(c.total_sheets)} แผ่น</div>
                 <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;align-items:flex-end;">
-                  ${_getFbPageIdForChannel(c.channel)
-                    ? `<button class="btn btn-primary btn-sm" onclick="openReorderMbsChat('${ckSafe}')">💬 เปิดแชท MBS</button>
-                       <button class="btn btn-outline btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความ</button>`
-                    : `<button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>`}
-                  ${canUserEdit() ? (
-                    contactedRec
-                      ? `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', false)">✅ ทักแล้ว (${esc(contactedRec.date)}) • ยกเลิก</button>`
-                      : `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', true)">✅ กดเมื่อทักแล้ว</button>`
-                  ) : ''}
+                  ${fu.state === 'muted' ? `
+                    ${canUserEdit() ? `<button class="btn btn-outline btn-sm" style="color:#0369a1;border-color:#93c5fd;" onclick="toggleReorderMute('${ckSafe}', false)">🔔 ปลดพัก (คืนคิว)</button>` : ''}
+                  ` : `
+                    ${fu.isPending ? (_getFbPageIdForChannel(c.channel)
+                      ? `<button class="btn btn-primary btn-sm" onclick="openReorderMbsChat('${ckSafe}')">${fu.isRound2Ready ? '💬 ทักรอบ 2 MBS' : '💬 เปิดแชท MBS'}</button>
+                         <button class="btn btn-outline btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความ</button>`
+                      : `<button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">${fu.isRound2Ready ? '📋 ก๊อปข้อความรอบ 2' : '📋 ก๊อปข้อความทัก'}</button>`) : ''}
+                    ${canUserEdit() ? (
+                      fu.isPending
+                        ? `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', true, ${fu.nextRound})">${fu.isRound2Ready ? '✅ ทักรอบ 2 แล้ว' : '✅ กดเมื่อทักแล้ว'}</button>
+                           <button class="btn btn-outline btn-sm" style="color:#64748b;" onclick="toggleReorderMute('${ckSafe}', true)">🔕 พัก/ไม่ทักอีก</button>`
+                        : `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', false)">↩️ ยกเลิก</button>
+                           <button class="btn btn-outline btn-sm" style="color:#64748b;" onclick="toggleReorderMute('${ckSafe}', true)">🔕 พักทัก</button>`
+                    ) : ''}
+                  `}
                 </div>
               </td>
             </tr>
@@ -5796,15 +6047,15 @@
         }
         const dayBadgeCls = daysAgo >= 45 ? 'b-red' : (daysAgo >= 30 ? 'b-amber' : 'b-green');
         return `
-          <tr style="${contactedRec ? 'background:#f0fdf4;' : ''}">
+          <tr style="${rowBg}">
             <td>
-              <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">${slotTag}👤 ${esc(c.fb)}</div>
+              <div style="font-weight:700;color:var(--primary);cursor:pointer;" onclick="openCustomerHistoryByKey('${ckSafe}')">${slotTag}👤 ${esc(c.fb)}${round2Pill}</div>
               ${c.recipient ? `<div style="font-size:11.5px;color:#475569;">ผู้รับ: ${esc(c.recipient)}</div>` : ''}
               ${c.phone ? `<div style="font-size:11px;color:var(--muted);">📞 ${esc(c.phone)}</div>` : ''}
             </td>
             <td>
               <div style="font-weight:600;">${esc(c.channel || '-')}</div>
-              <div style="font-size:10.5px;color:var(--muted);">${_isSqmChannel(c.channel) ? 'โปรตร.ม. 360฿ (9 ขั้น)' : 'โปรแผ่น 25฿ (โปร 1–4 + เรท 22฿)'}</div>
+              <div style="font-size:10.5px;color:var(--muted);">${fu.isRound2Ready ? 'ข้อความสั้นสุภาพ (รอบ 2)' : (_isSqmChannel(c.channel) ? 'โปรตร.ม. 360฿ (9 ขั้น)' : 'โปรแผ่น 25฿ (โปร 1–4 + เรท 22฿)')}</div>
             </td>
             <td>
               <div style="font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(lastJob)}">${esc(lastJob)}</div>
@@ -5819,22 +6070,24 @@
               <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">รวม ${fmtInt(c.total_sheets)} แผ่น</div>
             </td>
             ${hideMoney ? '' : `<td class="text-right" style="font-weight:800;color:var(--success);">฿${fmtMoney(c.total_spent)}</td>`}
-            <td class="text-center">
-              ${contactedRec
-                ? `<span class="badge b-green">✅ ทักแล้ว</span><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${esc(contactedRec.date)}</div>`
-                : `<span class="badge b-gray">⏳ รอทัก</span>`}
-            </td>
+            <td class="text-center">${statusCellHtml}</td>
             <td class="text-right">
               <div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;">
-                ${_getFbPageIdForChannel(c.channel)
-                  ? `<button class="btn btn-primary btn-sm" onclick="openReorderMbsChat('${ckSafe}')" title="เปิดแชทลูกค้าบน Meta Business Suite + วางข้อความให้อัตโนมัติ (ไม่กดส่งเอง)">💬 เปิดแชท MBS</button>
-                     <button class="btn btn-outline btn-sm" onclick="copyReorderMessage('${ckSafe}')" title="ก๊อปข้อความอย่างเดียว">📋</button>`
-                  : `<button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">📋 ก๊อปข้อความทัก</button>`}
-                ${canUserEdit() ? (
-                  contactedRec
-                    ? `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', false)">↩️ ยกเลิก</button>`
-                    : `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', true)">✅ ทักแล้ว</button>`
-                ) : ''}
+                ${fu.state === 'muted' ? `
+                  ${canUserEdit() ? `<button class="btn btn-outline btn-sm" style="color:#0369a1;border-color:#93c5fd;" onclick="toggleReorderMute('${ckSafe}', false)">🔔 ปลดพัก</button>` : ''}
+                ` : `
+                  ${fu.isPending ? (_getFbPageIdForChannel(c.channel)
+                    ? `<button class="btn btn-primary btn-sm" onclick="openReorderMbsChat('${ckSafe}')" title="${fu.isRound2Ready ? 'เปิดแชท MBS + วางข้อความทักรอบ 2 (สั้นสุภาพ)' : 'เปิดแชทลูกค้าบน Meta Business Suite + วางข้อความให้อัตโนมัติ (ไม่กดส่งเอง)'}">${fu.isRound2Ready ? '💬 รอบ 2 MBS' : '💬 เปิดแชท MBS'}</button>
+                       <button class="btn btn-outline btn-sm" onclick="copyReorderMessage('${ckSafe}')" title="ก๊อปข้อความอย่างเดียว">📋</button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="copyReorderMessage('${ckSafe}')">${fu.isRound2Ready ? '📋 ข้อความรอบ 2' : '📋 ก๊อปข้อความทัก'}</button>`) : ''}
+                  ${canUserEdit() ? (
+                    fu.isPending
+                      ? `<button class="btn btn-outline btn-sm" style="color:var(--success);border-color:#86efac;" onclick="toggleReorderContacted('${ckSafe}', true, ${fu.nextRound})">${fu.isRound2Ready ? '✅ ทักรอบ 2 แล้ว' : '✅ ทักแล้ว'}</button>
+                         <button class="btn btn-outline btn-sm" style="color:#64748b;" onclick="toggleReorderMute('${ckSafe}', true)" title="พัก/ไม่ทักลูกค้ารายนี้อีก (เช่น เลิกขาย / ไม่รับข้อความ)">🔕</button>`
+                      : `<button class="btn btn-outline btn-sm" onclick="toggleReorderContacted('${ckSafe}', false)">↩️ ยกเลิก</button>
+                         <button class="btn btn-outline btn-sm" style="color:#64748b;" onclick="toggleReorderMute('${ckSafe}', true)" title="พัก/ไม่ทักลูกค้ารายนี้อีก">🔕</button>`
+                  ) : ''}
+                `}
                 <button class="btn btn-outline btn-sm" onclick="openCustomerHistoryByKey('${ckSafe}')">🔍</button>
               </div>
             </td>
@@ -6052,6 +6305,9 @@
         const remainingWaitDays = Math.max(0, windowDays - ageDays);
         const status = converted ? 'converted' : (ageDays <= windowDays ? 'waiting' : 'expired');
 
+        const isMutedNow = !!((STATE.reorder_muted || {})[rec.customer_key]);
+        const roundTagNum = Math.max(1, Number(rec.round || 1));
+
         enriched.push({
           customer_key: rec.customer_key,
           fb: fbName,
@@ -6059,6 +6315,8 @@
           phone,
           channel: ch,
           by: byAdmin,
+          round: roundTagNum,
+          isMuted: isMutedNow,
           contactDate,
           contactTs: String(rec.ts || contactDate),
           ageDays,
@@ -6435,8 +6693,8 @@
                 </td>
                 <td style="font-weight:600;">${esc(r.channel)}</td>
                 <td class="text-center">
-                  <div style="font-weight:700;">${esc(r.contactDate)}</div>
-                  <div style="font-size:11px;color:#64748b;">โดย ${esc(r.by)}</div>
+                  <div style="font-weight:700;">${esc(r.contactDate)} <span class="badge ${r.round >= 2 ? 'b-amber' : 'b-blue'}" style="font-size:9.5px;padding:1px 5px;">รอบ ${r.round || 1}</span></div>
+                  <div style="font-size:11px;color:#64748b;">โดย ${esc(r.by)}${r.isMuted ? ' • 🔕พักทัก' : ''}</div>
                 </td>
                 <td class="text-center">${statusHtml}</td>
                 ${hideMoney ? '' : `<td class="text-right" style="color:#64748b;">${r.prevBillAmt > 0 ? `฿${fmtInt(r.prevBillAmt)}` : '—'}</td>`}
