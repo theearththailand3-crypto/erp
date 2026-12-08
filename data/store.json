@@ -2893,12 +2893,26 @@
       "prev_ref_amt": 1300.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "fb:จันทร์แรมเอี่ยมสำราญ": {
+      "id": "ro_1796708888215_32",
+      "customer_key": "fb:จันทร์แรมเอี่ยมสำราญ",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:48",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ถูกเว้ย25",
+      "prev_last_order_date": "2026-10-22",
+      "prev_order_count": 3,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796708852438,
-  "updated_at": "2026-12-08 12:47:32",
+  "updated_ts": 1796708888215,
+  "updated_at": "2026-12-08 12:48:08",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -3345,6 +3359,20 @@
       "prev_last_order_date": "2026-10-29",
       "prev_order_count": 2,
       "prev_ref_amt": 1300.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796708888215_32",
+      "customer_key": "fb:จันทร์แรมเอี่ยมสำราญ",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:48",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ถูกเว้ย25",
+      "prev_last_order_date": "2026-10-22",
+      "prev_order_count": 3,
+      "prev_ref_amt": 899.0,
       "round": 1,
       "round1_date": "2026-12-08"
     }
