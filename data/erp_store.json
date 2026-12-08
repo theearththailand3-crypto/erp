@@ -2921,12 +2921,26 @@
       "prev_ref_amt": 899.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "tel:0802706770": {
+      "id": "ro_1796708993230_34",
+      "customer_key": "tel:0802706770",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:49",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ถูกเว้ย25",
+      "prev_last_order_date": "2026-10-11",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796708935000,
-  "updated_at": "2026-12-08 12:48:55",
+  "updated_ts": 1796708993230,
+  "updated_at": "2026-12-08 12:49:53",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -3399,6 +3413,20 @@
       "note": "",
       "channel": "เพจ ถูกเว้ย25",
       "prev_last_order_date": "2026-10-22",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796708993230_34",
+      "customer_key": "tel:0802706770",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:49",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ถูกเว้ย25",
+      "prev_last_order_date": "2026-10-11",
       "prev_order_count": 1,
       "prev_ref_amt": 899.0,
       "round": 1,
