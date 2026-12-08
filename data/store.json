@@ -2445,12 +2445,41 @@
       "ts": "2026-12-07 12:38",
       "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
       "note": ""
+    },
+    "tel:0808379759": {
+      "id": "ro_1796705054039_0",
+      "customer_key": "tel:0808379759",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 11:44",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ST",
+      "prev_last_order_date": "2026-10-24",
+      "prev_order_count": 3,
+      "prev_ref_amt": 5500.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796704830506,
-  "updated_at": "2026-12-08 11:40:30",
-  "reorder_history": [],
+  "updated_ts": 1796705054039,
+  "updated_at": "2026-12-08 11:44:14",
+  "reorder_history": [
+    {
+      "id": "ro_1796705054039_0",
+      "customer_key": "tel:0808379759",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 11:44",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ST",
+      "prev_last_order_date": "2026-10-24",
+      "prev_order_count": 3,
+      "prev_ref_amt": 5500.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    }
+  ],
   "reorder_muted": {}
 }
