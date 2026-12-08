@@ -5439,6 +5439,16 @@
       const isSqm = _isSqmChannel(chRaw);
       const { refAmt } = _calcCustomerRefBill(c);
 
+      const dNum = Number(daysAgo);
+      const timePhrase = (!isFinite(dNum) || dNum < 15) ? 'ไปรอบก่อน'
+        : dNum < 25 ? 'ไป 2–3 อาทิตย์แล้ว'
+        : dNum < 35 ? 'ไปเกือบเดือนแล้ว'
+        : dNum < 55 ? 'ไปเดือนกว่าแล้ว'
+        : dNum < 70 ? 'ไปเกือบ 2 เดือนแล้ว'
+        : dNum < 90 ? 'ไป 2 เดือนกว่าแล้ว'
+        : dNum < 115 ? 'ไป 3 เดือนกว่าแล้ว'
+        : 'ไปพักใหญ่แล้ว';
+
       const senderLabel = isSqm
         ? 'ร้าน ST Print'
         : (!chRaw
@@ -5481,7 +5491,7 @@
           promoLine = '💡 รอบนี้แนะนำขยับเป็น 3 ตร.ม. (1,080฿) ได้แถมเพิ่มเป็น 6 แผ่น คุ้มกว่าสั่ง 1 ตร.ม. แถม 1 แผ่นเยอะเลยค่ะ!';
           ctaLine = 'รอบนี้รับเท่าเดิม หรือขยับเป็น 3 ตร.ม. แถม 6 แผ่นดีคะพี่? 🚚';
         }
-        return `สวัสดีค่าพี่${namePart} 🥰 จากร้าน ST Print นะคะ\nสติ๊กเกอร์${jobPart}ที่สั่งไปรอบก่อนใกล้หมดหรือยังคะ? ไฟล์เดิมพร้อมพิมพ์ด่วนเลยค่ะ ✨\n${promoLine}\n${ctaLine}`;
+        return `สวัสดีค่าพี่${namePart} 🥰 จากร้าน ST Print นะคะ\nสติ๊กเกอร์${jobPart}ที่สั่ง${timePhrase} ใกล้หมดหรือยังคะ? ไฟล์เดิมพร้อมพิมพ์ด่วนเลยค่ะ ✨\n${promoLine}\n${ctaLine}`;
       }
 
       let promoLine = '';
@@ -5508,7 +5518,7 @@
         promoLine = '💡 รอบนี้แนะนำขยับเป็นโปร 40 แผ่น 999฿ ส่งฟรี (ประหยัดค่าส่ง 70฿ ทันที คุ้มกว่าสั่งแยกเยอะเลยค่ะ!)';
         ctaLine = 'รอบนี้รับเท่าเดิม หรือขยับเป็นชุด 40 แผ่นส่งฟรีดีคะพี่? 🚚';
       }
-      return `สวัสดีค่าพี่${namePart} 🥰 จาก${senderLabel}นะคะ\nสติ๊กเกอร์${jobPart}ที่สั่งไปรอบก่อนใกล้หมดหรือยังคะ? ไฟล์เดิมพร้อมพิมพ์ด่วนเลยค่ะ ✨\n${promoLine}\n${ctaLine}`;
+      return `สวัสดีค่าพี่${namePart} 🥰 จาก${senderLabel}นะคะ\nสติ๊กเกอร์${jobPart}ที่สั่ง${timePhrase} ใกล้หมดหรือยังคะ? ไฟล์เดิมพร้อมพิมพ์ด่วนเลยค่ะ ✨\n${promoLine}\n${ctaLine}`;
     }
 
     async function copyReorderMessage(ckey) {
