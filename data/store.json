@@ -2529,12 +2529,26 @@
       "prev_ref_amt": 1699.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "tel:0994144714": {
+      "id": "ro_1796705405015_6",
+      "customer_key": "tel:0994144714",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 11:50",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ PLP",
+      "prev_last_order_date": "2026-10-30",
+      "prev_order_count": 3,
+      "prev_ref_amt": 1999.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796705362439,
-  "updated_at": "2026-12-08 11:49:22",
+  "updated_ts": 1796705405015,
+  "updated_at": "2026-12-08 11:50:05",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -2617,6 +2631,20 @@
       "prev_last_order_date": "2026-10-21",
       "prev_order_count": 2,
       "prev_ref_amt": 1699.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796705405015_6",
+      "customer_key": "tel:0994144714",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 11:50",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ PLP",
+      "prev_last_order_date": "2026-10-30",
+      "prev_order_count": 3,
+      "prev_ref_amt": 1999.0,
       "round": 1,
       "round1_date": "2026-12-08"
     }
