@@ -2795,12 +2795,26 @@
       "prev_ref_amt": 999.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "tel:0980025075": {
+      "id": "ro_1796707773247_25",
+      "customer_key": "tel:0980025075",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:29",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "ปริ้นฉลาก",
+      "prev_last_order_date": "2026-10-25",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796707737335,
-  "updated_at": "2026-12-08 12:28:57",
+  "updated_ts": 1796707773247,
+  "updated_at": "2026-12-08 12:29:33",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -3149,6 +3163,20 @@
       "prev_last_order_date": "2026-10-25",
       "prev_order_count": 1,
       "prev_ref_amt": 999.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796707773247_25",
+      "customer_key": "tel:0980025075",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:29",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "ปริ้นฉลาก",
+      "prev_last_order_date": "2026-10-25",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
       "round": 1,
       "round1_date": "2026-12-08"
     }
