@@ -2837,12 +2837,26 @@
       "prev_ref_amt": 899.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "tel:0913276256": {
+      "id": "ro_1796708148368_28",
+      "customer_key": "tel:0913276256",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:35",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "ปริ้นฉลาก",
+      "prev_last_order_date": "2026-10-19",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796708108281,
-  "updated_at": "2026-12-08 12:35:08",
+  "updated_ts": 1796708148368,
+  "updated_at": "2026-12-08 12:35:48",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -3227,6 +3241,20 @@
       "customer_key": "tel:0923391403",
       "date": "2026-12-08",
       "ts": "2026-12-08 12:31",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "ปริ้นฉลาก",
+      "prev_last_order_date": "2026-10-19",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796708148368_28",
+      "customer_key": "tel:0913276256",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:35",
       "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
       "note": "",
       "channel": "ปริ้นฉลาก",
