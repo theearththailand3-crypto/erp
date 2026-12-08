@@ -2631,8 +2631,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796705991535,
-  "updated_at": "2026-12-08 11:59:51",
+  "updated_ts": 1796706122657,
+  "updated_at": "2026-12-08 12:02:02",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -2817,5 +2817,12 @@
       "round1_date": "2026-12-08"
     }
   ],
-  "reorder_muted": {}
+  "reorder_muted": {
+    "tel:0649295775": {
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:02",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "reason": "เลิกขาย"
+    }
+  }
 }
