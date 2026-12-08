@@ -2627,12 +2627,26 @@
       "prev_ref_amt": 2274.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "fb:นู๋ออม": {
+      "id": "ro_1796706230903_13",
+      "customer_key": "fb:นู๋ออม",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:03",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ถูกดีจริง",
+      "prev_last_order_date": "2026-10-12",
+      "prev_order_count": 2,
+      "prev_ref_amt": 2400.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796706122657,
-  "updated_at": "2026-12-08 12:02:02",
+  "updated_ts": 1796706230903,
+  "updated_at": "2026-12-08 12:03:50",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -2813,6 +2827,20 @@
       "prev_last_order_date": "2026-10-28",
       "prev_order_count": 1,
       "prev_ref_amt": 2274.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796706230903_13",
+      "customer_key": "fb:นู๋ออม",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:03",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ ถูกดีจริง",
+      "prev_last_order_date": "2026-10-12",
+      "prev_order_count": 2,
+      "prev_ref_amt": 2400.0,
       "round": 1,
       "round1_date": "2026-12-08"
     }
