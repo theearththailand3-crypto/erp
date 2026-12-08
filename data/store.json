@@ -2739,12 +2739,26 @@
       "prev_ref_amt": 695.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "tel:0829653244": {
+      "id": "ro_1796707570631_21",
+      "customer_key": "tel:0829653244",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:26",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ โรงงาน25",
+      "prev_last_order_date": "2026-10-29",
+      "prev_order_count": 2,
+      "prev_ref_amt": 999.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796707470311,
-  "updated_at": "2026-12-08 12:24:30",
+  "updated_ts": 1796707570631,
+  "updated_at": "2026-12-08 12:26:10",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -3037,6 +3051,20 @@
       "prev_last_order_date": "2026-10-15",
       "prev_order_count": 2,
       "prev_ref_amt": 695.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796707570631_21",
+      "customer_key": "tel:0829653244",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:26",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "เพจ โรงงาน25",
+      "prev_last_order_date": "2026-10-29",
+      "prev_order_count": 2,
+      "prev_ref_amt": 999.0,
       "round": 1,
       "round1_date": "2026-12-08"
     }
