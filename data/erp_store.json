@@ -2949,12 +2949,26 @@
       "prev_ref_amt": 999.0,
       "round": 1,
       "round1_date": "2026-12-08"
+    },
+    "tel:0952466318": {
+      "id": "ro_1796709242287_36",
+      "customer_key": "tel:0952466318",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:54",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "พิมพ์สวยการพิมพ์",
+      "prev_last_order_date": "2026-10-17",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
     }
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796709200176,
-  "updated_at": "2026-12-08 12:53:20",
+  "updated_ts": 1796709242287,
+  "updated_at": "2026-12-08 12:54:02",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
@@ -3457,6 +3471,20 @@
       "prev_last_order_date": "2026-10-18",
       "prev_order_count": 1,
       "prev_ref_amt": 999.0,
+      "round": 1,
+      "round1_date": "2026-12-08"
+    },
+    {
+      "id": "ro_1796709242287_36",
+      "customer_key": "tel:0952466318",
+      "date": "2026-12-08",
+      "ts": "2026-12-08 12:54",
+      "by": "👑 เจ้าของร้าน (ดู/แก้ไขได้ทุกหน้า)",
+      "note": "",
+      "channel": "พิมพ์สวยการพิมพ์",
+      "prev_last_order_date": "2026-10-17",
+      "prev_order_count": 1,
+      "prev_ref_amt": 899.0,
       "round": 1,
       "round1_date": "2026-12-08"
     }
