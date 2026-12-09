@@ -2010,7 +2010,7 @@
       "date": "2026-12-07",
       "bill_date": "2026-12-07",
       "doc_no": "0",
-      "tax_inv_date": "2026-12-07",
+      "tax_inv_date": "",
       "tax_inv_no": "IV-20261200001",
       "tax_id": "0135569021221",
       "branch": "สำนักงานใหญ่",
@@ -3133,8 +3133,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796807572695,
-  "updated_at": "2026-12-09 16:12:52",
+  "updated_ts": 1796807603515,
+  "updated_at": "2026-12-09 16:13:23",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
