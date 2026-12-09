@@ -2076,6 +2076,31 @@
       "status": "paid",
       "payment_method": "โอนเงิน",
       "note": "โอนเช็ค"
+    },
+    {
+      "id": "exp-7ac44029",
+      "source": "manual",
+      "sheet_tab": "พ.ย.26",
+      "seq": "43",
+      "date": "2026-11-30",
+      "bill_date": "2026-11-30",
+      "doc_no": "43",
+      "tax_inv_date": "2026-11-30",
+      "tax_inv_no": "",
+      "tax_id": "",
+      "branch": "",
+      "vendor": "บริษัท มายออเดอร์ อินเทลลิเจนซ์ จำกัด",
+      "title": "ค่าจัดส่งพัสดุ",
+      "price_before_vat": 45746.0,
+      "vat_7": 0.0,
+      "wht": 0.0,
+      "amount": 45746.0,
+      "due_date": "",
+      "category": "ค่าขนส่ง/พัสดุ",
+      "paid_amount": 45746.0,
+      "status": "paid",
+      "payment_method": "โอนเงิน",
+      "note": "เงินสดย่อย"
     }
   ],
   "stock_items": [
@@ -3158,8 +3183,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796807887684,
-  "updated_at": "2026-12-09 16:18:07",
+  "updated_ts": 1796808554243,
+  "updated_at": "2026-12-09 16:29:14",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
