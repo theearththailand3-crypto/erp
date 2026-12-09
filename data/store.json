@@ -2201,6 +2201,31 @@
       "status": "creditor",
       "payment_method": "โอนเงิน",
       "note": ""
+    },
+    {
+      "id": "exp-a6def7b3",
+      "source": "manual",
+      "sheet_tab": "ธ.ค.26",
+      "seq": "0",
+      "date": "2026-12-03",
+      "bill_date": "2026-12-03",
+      "doc_no": "0",
+      "tax_inv_date": "",
+      "tax_inv_no": "",
+      "tax_id": "0994000165200",
+      "branch": "00009",
+      "vendor": "การไฟฟ้านครหลวง",
+      "title": "ค่าไฟฟ้า 109/54",
+      "price_before_vat": 1657.27,
+      "vat_7": 0.0,
+      "wht": 0.0,
+      "amount": 1657.27,
+      "due_date": "",
+      "category": "ค่าน้ำ/ค่าไฟ/อินเทอร์เน็ต",
+      "paid_amount": 0.0,
+      "status": "creditor",
+      "payment_method": "โอนเงิน",
+      "note": ""
     }
   ],
   "stock_items": [
@@ -3283,8 +3308,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796812783926,
-  "updated_at": "2026-12-09 17:39:43",
+  "updated_ts": 1796812877618,
+  "updated_at": "2026-12-09 17:41:17",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
