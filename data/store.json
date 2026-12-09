@@ -2001,6 +2001,31 @@
       "status": "creditor",
       "payment_method": "โอนเงิน",
       "note": ""
+    },
+    {
+      "id": "exp-3002b374",
+      "source": "manual",
+      "sheet_tab": "ธ.ค.26",
+      "seq": "0",
+      "date": "2026-12-07",
+      "bill_date": "2026-12-07",
+      "doc_no": "0",
+      "tax_inv_date": "2026-12-07",
+      "tax_inv_no": "IV-20261200001",
+      "tax_id": "0135569021221",
+      "branch": "สำนักงานใหญ่",
+      "vendor": "บริษัท ชาร์ค ไพรม์ จำกัด",
+      "title": "ค่าสติ๊กเกอร์ (ขาวเงา)",
+      "price_before_vat": 42000.0,
+      "vat_7": 2940.0,
+      "wht": 0.0,
+      "amount": 44940.0,
+      "due_date": "",
+      "category": "ค่าสติ๊กเกอร์/วัตถุดิบ",
+      "paid_amount": 0.0,
+      "status": "creditor",
+      "payment_method": "โอนเงิน",
+      "note": ""
     }
   ],
   "stock_items": [
@@ -3083,8 +3108,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796807364817,
-  "updated_at": "2026-12-09 16:09:24",
+  "updated_ts": 1796807451978,
+  "updated_at": "2026-12-09 16:10:51",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
