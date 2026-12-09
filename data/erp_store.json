@@ -2164,10 +2164,9 @@
       "password": "1653",
       "display_name": "👀 พนักงาน (ดูอย่างเดียว - View Only)",
       "tabs": [
-        "stock",
-        "customer"
+        "stock"
       ],
-      "can_edit": false,
+      "can_edit": true,
       "hide_money": true,
       "can_manage_users": false
     }
@@ -3023,8 +3022,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796797404282,
-  "updated_at": "2026-12-09 13:23:24",
+  "updated_ts": 1796797677374,
+  "updated_at": "2026-12-09 13:27:57",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
