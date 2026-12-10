@@ -3525,11 +3525,19 @@
     "exp-gs-พ.ย.26-R8",
     "exp-gs-พ.ย.26-R9",
     "exp-gs-พ.ย.26-R10",
-    "exp-gs-พ.ย.26-R11"
+    "exp-gs-พ.ย.26-R11",
+    "exp-gs-พ.ย.26-R56",
+    "exp-gs-พ.ย.26-R55",
+    "exp-gs-พ.ย.26-R54",
+    "exp-gs-พ.ย.26-R52",
+    "exp-gs-พ.ย.26-R53",
+    "exp-gs-พ.ย.26-R51",
+    "exp-gs-พ.ย.26-R50",
+    "exp-gs-พ.ย.26-R47"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796882705025,
-  "updated_at": "2026-12-10 13:05:05",
+  "updated_ts": 1796882762022,
+  "updated_at": "2026-12-10 13:06:02",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
