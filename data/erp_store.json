@@ -2301,6 +2301,31 @@
       "status": "paid",
       "payment_method": "โอนเงิน",
       "note": ""
+    },
+    {
+      "id": "exp-106deb79",
+      "source": "manual",
+      "sheet_tab": "พ.ย.26",
+      "seq": "47",
+      "date": "2026-11-30",
+      "bill_date": "2026-11-30",
+      "doc_no": "47",
+      "tax_inv_date": "2026-11-30",
+      "tax_inv_no": "",
+      "tax_id": "",
+      "branch": "",
+      "vendor": "ร้าน Goku Shop",
+      "title": "ค่าถุงม้วนปรุ",
+      "price_before_vat": 597.0,
+      "vat_7": 0.0,
+      "wht": 0.0,
+      "amount": 597.0,
+      "due_date": "",
+      "category": "ค่าสติ๊กเกอร์/วัตถุดิบ",
+      "paid_amount": 597.0,
+      "status": "paid",
+      "payment_method": "โอนเงิน",
+      "note": ""
     }
   ],
   "stock_items": [
@@ -3383,8 +3408,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796870595373,
-  "updated_at": "2026-12-10 09:43:15",
+  "updated_ts": 1796870655861,
+  "updated_at": "2026-12-10 09:44:15",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
