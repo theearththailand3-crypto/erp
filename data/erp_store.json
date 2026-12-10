@@ -2391,9 +2391,9 @@
         "ขาวด้าน"
       ],
       "unit": "แผ่น",
-      "initial_qty": 3000,
-      "min_qty": 400,
-      "cost_per_unit": 4.8,
+      "initial_qty": 1782.0,
+      "min_qty": 500.0,
+      "cost_per_unit": 0.0,
       "note": "สติ๊กเกอร์ขาวด้านกันน้ำ"
     },
     {
@@ -3443,8 +3443,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796871186908,
-  "updated_at": "2026-12-10 09:53:06",
+  "updated_ts": 1796871216601,
+  "updated_at": "2026-12-10 09:53:36",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
