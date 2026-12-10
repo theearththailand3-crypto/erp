@@ -1406,10 +1406,10 @@
       "id": "exp-11a49402",
       "source": "manual",
       "sheet_tab": "พ.ย.26",
-      "seq": "21",
+      "seq": "19",
       "date": "2026-11-20",
       "bill_date": "2026-11-20",
-      "doc_no": "21",
+      "doc_no": "19",
       "tax_inv_date": "2026-11-20",
       "tax_inv_no": "E1709711374",
       "tax_id": "0994000165463",
@@ -1418,7 +1418,7 @@
       "title": "ค่าน้ำ 109/49",
       "price_before_vat": 171.1,
       "vat_7": 11.98,
-      "wht": 0,
+      "wht": 0.0,
       "amount": 183.08,
       "due_date": "",
       "category": "ค่าน้ำ/ค่าไฟ/อินเทอร์เน็ต",
@@ -3547,11 +3547,12 @@
     "exp-gs-พ.ย.26-R19",
     "exp-gs-พ.ย.26-R21",
     "exp-gs-พ.ย.26-R22",
-    "exp-gs-พ.ย.26-R23"
+    "exp-gs-พ.ย.26-R23",
+    "exp-gs-พ.ย.26-R24"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796894885852,
-  "updated_at": "2026-12-10 16:28:05",
+  "updated_ts": 1796894970741,
+  "updated_at": "2026-12-10 16:29:30",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
