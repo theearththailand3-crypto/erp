@@ -2426,6 +2426,31 @@
       "status": "paid",
       "payment_method": "โอนเงิน",
       "note": ""
+    },
+    {
+      "id": "exp-gs-พ.ย.26-R49",
+      "source": "gsheet",
+      "sheet_tab": "พ.ย.26",
+      "seq": "49",
+      "date": "2026-11-30",
+      "bill_date": "2026-11-30",
+      "doc_no": "49",
+      "tax_inv_date": "2026-11-30",
+      "tax_inv_no": "",
+      "tax_id": "",
+      "branch": "",
+      "vendor": "ร้าน Expose Brand Store",
+      "title": "ค่าจอคอม 27 นิ้ว",
+      "price_before_vat": 2016.0,
+      "vat_7": 0.0,
+      "wht": 0.0,
+      "amount": 2016.0,
+      "due_date": "",
+      "category": "อื่นๆ",
+      "paid_amount": 2016.0,
+      "status": "paid",
+      "payment_method": "โอนเงิน",
+      "note": ""
     }
   ],
   "stock_items": [
@@ -3563,8 +3588,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796898678784,
-  "updated_at": "2026-12-10 17:31:18",
+  "updated_ts": 1796899027122,
+  "updated_at": "2026-12-10 17:37:07",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
