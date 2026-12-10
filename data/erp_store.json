@@ -3544,11 +3544,12 @@
     "exp-gs-พ.ย.26-R18",
     "exp-gs-พ.ย.26-R12",
     "exp-gs-พ.ย.26-R13",
-    "exp-gs-พ.ย.26-R19"
+    "exp-gs-พ.ย.26-R19",
+    "exp-gs-พ.ย.26-R21"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796894802394,
-  "updated_at": "2026-12-10 16:26:42",
+  "updated_ts": 1796894858986,
+  "updated_at": "2026-12-10 16:27:38",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
