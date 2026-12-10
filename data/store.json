@@ -1381,10 +1381,10 @@
       "id": "exp-6540e02e",
       "source": "manual",
       "sheet_tab": "พ.ย.26",
-      "seq": "18",
+      "seq": "16",
       "date": "2026-11-20",
       "bill_date": "2026-11-20",
-      "doc_no": "18",
+      "doc_no": "16",
       "tax_inv_date": "2026-11-20",
       "tax_inv_no": "0916911017003",
       "tax_id": "0994000165200",
@@ -1393,7 +1393,7 @@
       "title": "ค่าไฟฟ้า 109/54",
       "price_before_vat": 1557.63,
       "vat_7": 109.03,
-      "wht": 0,
+      "wht": 0.0,
       "amount": 1666.66,
       "due_date": "",
       "category": "ค่าน้ำ/ค่าไฟ/อินเทอร์เน็ต",
@@ -2675,7 +2675,7 @@
       "adjusted_budget": 384,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2686,7 +2686,7 @@
       "adjusted_budget": 1160,
       "boost_date": "2026-12-06",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2697,7 +2697,7 @@
       "adjusted_budget": 760,
       "boost_date": "2026-10-29",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2708,7 +2708,7 @@
       "adjusted_budget": 474.49,
       "boost_date": "2026-11-17",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2719,7 +2719,7 @@
       "adjusted_budget": 150,
       "boost_date": "2026-12-02",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2730,7 +2730,7 @@
       "adjusted_budget": 0,
       "boost_date": "",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
@@ -2749,7 +2749,7 @@
       "adjusted_budget": 204,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 12:51",
+      "meta_synced_at": "10/12/2026 13:09",
       "meta_active_campaigns": 1,
       "auto_synced": true
     }
@@ -3539,11 +3539,12 @@
     "exp-gs-พ.ย.26-R14",
     "exp-gs-พ.ย.26-R15",
     "exp-gs-พ.ย.26-R16",
-    "exp-gs-พ.ย.26-R20"
+    "exp-gs-พ.ย.26-R20",
+    "exp-gs-พ.ย.26-R17"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796882971518,
-  "updated_at": "2026-12-10 13:09:31",
+  "updated_ts": 1796883016647,
+  "updated_at": "2026-12-10 13:10:16",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
