@@ -3516,10 +3516,12 @@
       "round1_date": "2026-12-08"
     }
   },
-  "deleted_expense_ids": [],
+  "deleted_expense_ids": [
+    "exp-gs-พ.ย.26-R3"
+  ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796881936170,
-  "updated_at": "2026-12-10 12:52:16",
+  "updated_ts": 1796882558624,
+  "updated_at": "2026-12-10 13:02:38",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
