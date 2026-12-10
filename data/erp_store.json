@@ -2351,6 +2351,31 @@
       "status": "paid",
       "payment_method": "โอนเงิน",
       "note": ""
+    },
+    {
+      "id": "exp-20fe736f",
+      "source": "manual",
+      "sheet_tab": "พ.ย.26",
+      "seq": "49",
+      "date": "2026-11-30",
+      "bill_date": "2026-11-30",
+      "doc_no": "49",
+      "tax_inv_date": "2026-11-30",
+      "tax_inv_no": "",
+      "tax_id": "",
+      "branch": "",
+      "vendor": "ร้าน Penney Jewelry Accessories",
+      "title": "ค่าถุงโปร่งใส",
+      "price_before_vat": 33.0,
+      "vat_7": 0.0,
+      "wht": 0.0,
+      "amount": 33.0,
+      "due_date": "",
+      "category": "ค่าสติ๊กเกอร์/วัตถุดิบ",
+      "paid_amount": 33.0,
+      "status": "paid",
+      "payment_method": "โอนเงิน",
+      "note": ""
     }
   ],
   "stock_items": [
@@ -3443,8 +3468,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796871225269,
-  "updated_at": "2026-12-10 09:53:45",
+  "updated_ts": 1796871394961,
+  "updated_at": "2026-12-10 09:56:34",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
