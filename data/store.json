@@ -2377,9 +2377,9 @@
         "ใส"
       ],
       "unit": "แผ่น",
-      "initial_qty": 5000,
-      "min_qty": 500,
-      "cost_per_unit": 5,
+      "initial_qty": 918.0,
+      "min_qty": 500.0,
+      "cost_per_unit": 0.0,
       "note": "สติ๊กเกอร์ใสกันน้ำ"
     },
     {
@@ -3443,8 +3443,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796871126604,
-  "updated_at": "2026-12-10 09:52:06",
+  "updated_ts": 1796871186908,
+  "updated_at": "2026-12-10 09:53:06",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
