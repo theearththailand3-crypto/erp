@@ -1681,23 +1681,23 @@
       "id": "exp-c724b744",
       "source": "manual",
       "sheet_tab": "พ.ย.26",
-      "seq": "28",
+      "seq": "29",
       "date": "2026-11-30",
       "bill_date": "2026-11-30",
-      "doc_no": "28",
+      "doc_no": "29",
       "tax_inv_date": "2026-11-30",
       "tax_inv_no": "",
       "tax_id": "",
       "branch": "",
       "vendor": "นาย สวาท เฉลิมแสน",
       "title": "ค่าล้างแอร์ / เติมน้ำยาแอร์",
-      "price_before_vat": 1000,
-      "vat_7": 0,
-      "wht": 0,
-      "amount": 1000,
+      "price_before_vat": 1000.0,
+      "vat_7": 0.0,
+      "wht": 0.0,
+      "amount": 1000.0,
       "due_date": "",
       "category": "อื่นๆ",
-      "paid_amount": 1000,
+      "paid_amount": 1000.0,
       "status": "paid",
       "payment_method": "โอนเงิน",
       "note": "เงินสดย่อย"
@@ -2675,7 +2675,7 @@
       "adjusted_budget": 384,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2686,7 +2686,7 @@
       "adjusted_budget": 1160,
       "boost_date": "2026-12-06",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2697,7 +2697,7 @@
       "adjusted_budget": 760,
       "boost_date": "2026-10-29",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2708,7 +2708,7 @@
       "adjusted_budget": 474.49,
       "boost_date": "2026-11-17",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2719,7 +2719,7 @@
       "adjusted_budget": 150,
       "boost_date": "2026-12-02",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2730,7 +2730,7 @@
       "adjusted_budget": 0,
       "boost_date": "",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
@@ -2749,7 +2749,7 @@
       "adjusted_budget": 204,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "10/12/2026 16:21",
+      "meta_synced_at": "10/12/2026 16:38",
       "meta_active_campaigns": 1,
       "auto_synced": true
     }
@@ -3562,8 +3562,8 @@
     "exp-gs-พ.ย.26-R33"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796895509079,
-  "updated_at": "2026-12-10 16:38:29",
+  "updated_ts": 1796895545920,
+  "updated_at": "2026-12-10 16:39:05",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
