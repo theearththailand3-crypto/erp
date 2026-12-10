@@ -3517,11 +3517,19 @@
     }
   },
   "deleted_expense_ids": [
-    "exp-gs-พ.ย.26-R3"
+    "exp-gs-พ.ย.26-R3",
+    "exp-gs-พ.ย.26-R4",
+    "exp-gs-พ.ย.26-R5",
+    "exp-gs-พ.ย.26-R6",
+    "exp-gs-พ.ย.26-R7",
+    "exp-gs-พ.ย.26-R8",
+    "exp-gs-พ.ย.26-R9",
+    "exp-gs-พ.ย.26-R10",
+    "exp-gs-พ.ย.26-R11"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1796882558624,
-  "updated_at": "2026-12-10 13:02:38",
+  "updated_ts": 1796882705025,
+  "updated_at": "2026-12-10 13:05:05",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
