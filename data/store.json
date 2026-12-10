@@ -2363,7 +2363,7 @@
         "ขาวเงา"
       ],
       "unit": "แผ่น",
-      "initial_qty": 286712,
+      "initial_qty": 286885.0,
       "min_qty": 3000,
       "cost_per_unit": 0,
       "note": "เนื้อหลักของร้าน (กันน้ำ 100%)"
@@ -2532,6 +2532,16 @@
       "type": "set_balance",
       "qty": 0,
       "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 6,000 แผ่น"
+    },
+    {
+      "id": "mov-fc735a7a",
+      "ts": "2026-12-10 09:52:06",
+      "date": "2026-12-10",
+      "item_id": "stk-pp-gloss",
+      "item_name": "สติ๊กเกอร์ PP ขาวเงา (A3+)",
+      "type": "set_balance",
+      "qty": 0.0,
+      "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 5,148 แผ่น"
     }
   ],
   "order_overrides": {},
@@ -3433,8 +3443,8 @@
   },
   "deleted_expense_ids": [],
   "admin_daily_overrides": {},
-  "updated_ts": 1796870728950,
-  "updated_at": "2026-12-10 09:45:28",
+  "updated_ts": 1796871126604,
+  "updated_at": "2026-12-10 09:52:06",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
