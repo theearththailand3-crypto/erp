@@ -2700,7 +2700,7 @@
       "adjusted_budget": 384,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2711,7 +2711,7 @@
       "adjusted_budget": 1160,
       "boost_date": "2026-12-06",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2722,7 +2722,7 @@
       "adjusted_budget": 760,
       "boost_date": "2026-10-29",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2733,7 +2733,7 @@
       "adjusted_budget": 474.49,
       "boost_date": "2026-11-17",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2744,7 +2744,7 @@
       "adjusted_budget": 150,
       "boost_date": "2026-12-02",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2755,7 +2755,7 @@
       "adjusted_budget": 0,
       "boost_date": "",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
@@ -2774,7 +2774,7 @@
       "adjusted_budget": 204,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "12/12/2026 14:59",
+      "meta_synced_at": "12/12/2026 15:15",
       "meta_active_campaigns": 1,
       "auto_synced": true
     }
@@ -3588,8 +3588,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1797062381433,
-  "updated_at": "2026-12-12 14:59:41",
+  "updated_ts": 1797063367282,
+  "updated_at": "2026-12-12 15:16:07",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
