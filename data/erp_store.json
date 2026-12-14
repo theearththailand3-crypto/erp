@@ -2463,9 +2463,9 @@
         "ขาวเงา"
       ],
       "unit": "แผ่น",
-      "initial_qty": 286885,
-      "min_qty": 3000,
-      "cost_per_unit": 0,
+      "initial_qty": 10000.0,
+      "min_qty": 3000.0,
+      "cost_per_unit": 0.0,
       "note": "เนื้อหลักของร้าน (กันน้ำ 100%)"
     },
     {
@@ -3588,8 +3588,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1797214465233,
-  "updated_at": "2026-12-14 09:14:25",
+  "updated_ts": 1797215049253,
+  "updated_at": "2026-12-14 09:24:09",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
