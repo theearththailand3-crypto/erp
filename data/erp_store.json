@@ -2463,9 +2463,9 @@
         "ขาวเงา"
       ],
       "unit": "แผ่น",
-      "initial_qty": 301499.0,
-      "min_qty": 3000.0,
-      "cost_per_unit": 0.0,
+      "initial_qty": 301499,
+      "min_qty": 3000,
+      "cost_per_unit": 0,
       "note": "เนื้อหลักของร้าน (กันน้ำ 100%)"
     },
     {
@@ -2477,7 +2477,7 @@
         "ใส"
       ],
       "unit": "แผ่น",
-      "initial_qty": 13638.0,
+      "initial_qty": 13638,
       "min_qty": 500,
       "cost_per_unit": 0,
       "note": "สติ๊กเกอร์ใสกันน้ำ"
@@ -2491,7 +2491,7 @@
         "ขาวด้าน"
       ],
       "unit": "แผ่น",
-      "initial_qty": 16062.0,
+      "initial_qty": 16062,
       "min_qty": 500,
       "cost_per_unit": 0,
       "note": "สติ๊กเกอร์ขาวด้านกันน้ำ"
@@ -2650,7 +2650,7 @@
       "item_id": "stk-pp-gloss",
       "item_name": "สติ๊กเกอร์ PP ขาวเงา (A3+)",
       "type": "set_balance",
-      "qty": 0.0,
+      "qty": 0,
       "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 15,000 แผ่น"
     },
     {
@@ -2660,7 +2660,7 @@
       "item_id": "stk-pp-clear",
       "item_name": "สติ๊กเกอร์ PP ใส (A3+)",
       "type": "set_balance",
-      "qty": 0.0,
+      "qty": 0,
       "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 918 แผ่น"
     },
     {
@@ -2670,7 +2670,7 @@
       "item_id": "stk-pp-matte",
       "item_name": "สติ๊กเกอร์ PP ขาวด้าน (A3+)",
       "type": "set_balance",
-      "qty": 0.0,
+      "qty": 0,
       "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 1,789 แผ่น"
     }
   ],
@@ -2730,7 +2730,7 @@
       "adjusted_budget": 384,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2741,7 +2741,7 @@
       "adjusted_budget": 1160,
       "boost_date": "2026-12-06",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 2,
       "auto_synced": true
     },
@@ -2752,7 +2752,7 @@
       "adjusted_budget": 760,
       "boost_date": "2026-10-29",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2763,7 +2763,7 @@
       "adjusted_budget": 474.49,
       "boost_date": "2026-11-17",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2774,7 +2774,7 @@
       "adjusted_budget": 150,
       "boost_date": "2026-12-02",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2785,7 +2785,7 @@
       "adjusted_budget": 0,
       "boost_date": "",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
@@ -2804,7 +2804,7 @@
       "adjusted_budget": 204,
       "boost_date": "2026-11-27",
       "monthly_total": 0,
-      "meta_synced_at": "14/12/2026 21:42",
+      "meta_synced_at": "15/12/2026 06:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     }
@@ -3618,8 +3618,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1797259390383,
-  "updated_at": "2026-12-14 21:43:10",
+  "updated_ts": 1797290699668,
+  "updated_at": "2026-12-15 06:24:59",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
