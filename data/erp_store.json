@@ -2491,7 +2491,7 @@
         "ขาวด้าน"
       ],
       "unit": "แผ่น",
-      "initial_qty": 1782,
+      "initial_qty": 16062.0,
       "min_qty": 500,
       "cost_per_unit": 0,
       "note": "สติ๊กเกอร์ขาวด้านกันน้ำ"
@@ -2662,6 +2662,16 @@
       "type": "set_balance",
       "qty": 0.0,
       "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 918 แผ่น"
+    },
+    {
+      "id": "mov-d413981f",
+      "ts": "2026-12-14 09:26:15",
+      "date": "2026-12-14",
+      "item_id": "stk-pp-matte",
+      "item_name": "สติ๊กเกอร์ PP ขาวด้าน (A3+)",
+      "type": "set_balance",
+      "qty": 0.0,
+      "note": "ตั้งยอดคงเหลือจริงตามนับสต๊อก = 1,789 แผ่น"
     }
   ],
   "order_overrides": {},
@@ -3608,8 +3618,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1797215151152,
-  "updated_at": "2026-12-14 09:25:51",
+  "updated_ts": 1797215175773,
+  "updated_at": "2026-12-14 09:26:15",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
