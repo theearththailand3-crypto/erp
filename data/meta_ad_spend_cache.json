@@ -1,6 +1,6 @@
 {
-  "synced_at": "14/12/2026 17:45",
-  "synced_ts": 1797245151.6618764,
+  "synced_at": "14/12/2026 18:02",
+  "synced_ts": 1797246133.7610624,
   "year": 2026,
   "year_th": 2569,
   "today": "2026-12-14",
@@ -745,7 +745,7 @@
       "status": "ACTIVE",
       "daily_budget": 760.0,
       "spend_today": 201.59,
-      "msgs_today": 26,
+      "msgs_today": 34,
       "spend_7d": 5398.65,
       "msgs_7d": 775,
       "cost_per_msg_7d": 7.0
@@ -757,8 +757,8 @@
       "name": "Realโรงงาน",
       "status": "ACTIVE",
       "daily_budget": 474.49,
-      "spend_today": 117.9,
-      "msgs_today": 26,
+      "spend_today": 118.33,
+      "msgs_today": 27,
       "spend_7d": 3406.13,
       "msgs_7d": 682,
       "cost_per_msg_7d": 5.0
@@ -848,7 +848,7 @@
       "paused_campaigns": 0,
       "active_daily_budget": 760.0,
       "spend_today": 201.59,
-      "msgs_today": 26,
+      "msgs_today": 34,
       "spend_7d": 5398.65,
       "msgs_7d": 775,
       "spend_mtd": 10549.71,
@@ -859,11 +859,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 474.49,
-      "spend_today": 117.9,
-      "msgs_today": 26,
+      "spend_today": 118.33,
+      "msgs_today": 27,
       "spend_7d": 3406.13,
       "msgs_7d": 682,
-      "spend_mtd": 6612.78,
+      "spend_mtd": 6613.21,
       "cost_per_msg_7d": 5.0
     },
     {
