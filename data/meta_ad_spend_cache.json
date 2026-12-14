@@ -1,6 +1,6 @@
 {
-  "synced_at": "14/12/2026 16:40",
-  "synced_ts": 1797241222.7445836,
+  "synced_at": "14/12/2026 16:56",
+  "synced_ts": 1797242203.970066,
   "year": 2026,
   "year_th": 2569,
   "today": "2026-12-14",
@@ -732,7 +732,7 @@
       "status": "ACTIVE",
       "daily_budget": 960.0,
       "spend_today": 211.42,
-      "msgs_today": 31,
+      "msgs_today": 33,
       "spend_7d": 6762.35,
       "msgs_7d": 694,
       "cost_per_msg_7d": 9.7
@@ -836,7 +836,7 @@
       "paused_campaigns": 0,
       "active_daily_budget": 1160.0,
       "spend_today": 276.2,
-      "msgs_today": 34,
+      "msgs_today": 36,
       "spend_7d": 8115.51,
       "msgs_7d": 708,
       "spend_mtd": 14127.21,
