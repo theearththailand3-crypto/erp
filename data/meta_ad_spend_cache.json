@@ -1,6 +1,6 @@
 {
-  "synced_at": "14/12/2026 14:10",
-  "synced_ts": 1797232248.246639,
+  "synced_at": "14/12/2026 14:27",
+  "synced_ts": 1797233241.4022465,
   "year": 2026,
   "year_th": 2569,
   "today": "2026-12-14",
@@ -149,7 +149,7 @@
         "h": 3746,
         "l": 2479,
         "c": 3746,
-        "t": 41364,
+        "t": 41367,
         "a": 3121,
         "d": 13,
         "p": true
@@ -393,7 +393,7 @@
         "h": 1378,
         "l": 715,
         "c": 1378,
-        "t": 14124,
+        "t": 14127,
         "a": 1065,
         "d": 13,
         "p": true
@@ -722,7 +722,7 @@
       null
     ]
   },
-  "grand_total": 678187,
+  "grand_total": 678191,
   "live_campaigns": [
     {
       "id": "120239455647850748",
@@ -731,7 +731,7 @@
       "name": "Real_ PLP",
       "status": "ACTIVE",
       "daily_budget": 960.0,
-      "spend_today": 210.18,
+      "spend_today": 211.42,
       "msgs_today": 26,
       "spend_7d": 6762.35,
       "msgs_7d": 694,
@@ -796,7 +796,7 @@
       "name": "PLP | CAPI Purchase Test (หาคนโอนจริงในแชท) | ฿200d | 2026-12-06",
       "status": "ACTIVE",
       "daily_budget": 200.0,
-      "spend_today": 62.89,
+      "spend_today": 64.78,
       "msgs_today": 3,
       "spend_7d": 1353.16,
       "msgs_7d": 14,
@@ -835,11 +835,11 @@
       "active_campaigns": 2,
       "paused_campaigns": 0,
       "active_daily_budget": 1160.0,
-      "spend_today": 273.07,
+      "spend_today": 276.2,
       "msgs_today": 29,
       "spend_7d": 8115.51,
       "msgs_7d": 708,
-      "spend_mtd": 14124.08,
+      "spend_mtd": 14127.21,
       "cost_per_msg_7d": 11.5
     },
     {
