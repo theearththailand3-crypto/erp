@@ -38,6 +38,13 @@
       "priority": 10
     },
     {
+      "channel_name": "เพจ ปริ้นฉลาก",
+      "ad_account_match": "jhi",
+      "campaign_keywords": "ปริ้นฉลาก",
+      "is_fallback": 0,
+      "priority": 10
+    },
+    {
       "channel_name": "เพจ ST",
       "ad_account_match": "STPRINT",
       "campaign_keywords": "ST",
