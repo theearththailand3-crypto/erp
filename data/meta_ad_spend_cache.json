@@ -1,6 +1,6 @@
 {
-  "synced_at": "23/12/2026 08:39",
-  "synced_ts": 1797989968.579537,
+  "synced_at": "23/12/2026 08:55",
+  "synced_ts": 1797990905.381228,
   "year": 2026,
   "year_th": 2569,
   "today": "2026-12-23",
@@ -149,7 +149,7 @@
         "h": 4307,
         "l": 2063,
         "c": 2063,
-        "t": 69933,
+        "t": 69937,
         "a": 3175,
         "d": 22,
         "p": true
@@ -271,7 +271,7 @@
         "h": 519,
         "l": 241,
         "c": 389,
-        "t": 8489,
+        "t": 8492,
         "a": 384,
         "d": 22,
         "p": true
@@ -642,7 +642,7 @@
         "h": 372,
         "l": 89,
         "c": 172,
-        "t": 3599,
+        "t": 3600,
         "a": 162,
         "d": 22,
         "p": true
@@ -722,7 +722,7 @@
       null
     ]
   },
-  "grand_total": 706756,
+  "grand_total": 706761,
   "live_campaigns": [
     {
       "id": "120239455647850748",
@@ -770,7 +770,7 @@
       "name": "STPRINT | Messages | Reel 944054261831560 | ฿200d | 2026-10-26",
       "status": "ACTIVE",
       "daily_budget": 240.0,
-      "spend_today": 29.28,
+      "spend_today": 29.81,
       "msgs_today": 1,
       "spend_7d": 1754.37,
       "msgs_7d": 71,
@@ -809,9 +809,9 @@
       "name": "Real 25/8/2569 - ถูกเว้ย",
       "status": "ACTIVE",
       "daily_budget": 150.0,
-      "spend_today": 29.24,
-      "msgs_today": 5,
-      "spend_7d": 1093.33,
+      "spend_today": 30.86,
+      "msgs_today": 6,
+      "spend_7d": 1093.37,
       "msgs_7d": 184,
       "cost_per_msg_7d": 5.9
     },
@@ -822,7 +822,7 @@
       "name": "Reel",
       "status": "ACTIVE",
       "daily_budget": 144.0,
-      "spend_today": 15.04,
+      "spend_today": 17.86,
       "msgs_today": 1,
       "spend_7d": 1061.13,
       "msgs_7d": 39,
@@ -884,11 +884,11 @@
       "active_campaigns": 2,
       "paused_campaigns": 0,
       "active_daily_budget": 384.0,
-      "spend_today": 44.32,
+      "spend_today": 47.67,
       "msgs_today": 2,
       "spend_7d": 2815.5,
       "msgs_7d": 110,
-      "spend_mtd": 8488.85,
+      "spend_mtd": 8492.2,
       "cost_per_msg_7d": 25.6
     },
     {
@@ -908,11 +908,11 @@
       "active_campaigns": 1,
       "paused_campaigns": 0,
       "active_daily_budget": 150.0,
-      "spend_today": 29.24,
-      "msgs_today": 5,
-      "spend_7d": 1093.33,
+      "spend_today": 30.86,
+      "msgs_today": 6,
+      "spend_7d": 1093.37,
       "msgs_7d": 184,
-      "spend_mtd": 3598.72,
+      "spend_mtd": 3600.1,
       "cost_per_msg_7d": 5.9
     },
     {
