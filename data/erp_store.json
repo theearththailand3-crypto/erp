@@ -2750,9 +2750,9 @@
   "ad_spend_overrides": {
     "STprint": {
       "page": "STprint",
-      "daily_budget": 0.0,
+      "daily_budget": 0,
       "boost_pct": "PAUSED",
-      "adjusted_budget": 0.0,
+      "adjusted_budget": 0,
       "boost_date": "2026-12-24",
       "monthly_total": 0,
       "meta_synced_at": "24/12/2026 15:20",
@@ -2761,9 +2761,9 @@
     },
     "PLP": {
       "page": "PLP",
-      "daily_budget": 1200.0,
+      "daily_budget": 1200,
       "boost_pct": "-20%",
-      "adjusted_budget": 960.0,
+      "adjusted_budget": 960,
       "boost_date": "2026-12-24",
       "monthly_total": 0,
       "meta_synced_at": "24/12/2026 15:20",
@@ -2772,9 +2772,9 @@
     },
     "ถูกดีจริง": {
       "page": "ถูกดีจริง",
-      "daily_budget": 1160.0,
+      "daily_budget": 1160,
       "boost_pct": "-22%",
-      "adjusted_budget": 910.0,
+      "adjusted_budget": 910,
       "boost_date": "2026-12-24",
       "monthly_total": 0,
       "meta_synced_at": "24/12/2026 15:20",
