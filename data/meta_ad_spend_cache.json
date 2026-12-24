@@ -1,6 +1,6 @@
 {
   "synced_at": "24/12/2026 08:41",
-  "synced_ts": 1798076461.9649346,
+  "synced_ts": 1798076507.8174026,
   "year": 2026,
   "year_th": 2569,
   "today": "2026-12-24",
@@ -149,7 +149,7 @@
         "h": 4307,
         "l": 2066,
         "c": 3648,
-        "t": 74035,
+        "t": 74038,
         "a": 3196,
         "d": 23,
         "p": true
@@ -470,7 +470,7 @@
         "h": 1303,
         "l": 466,
         "c": 1059,
-        "t": 19606,
+        "t": 19609,
         "a": 847,
         "d": 23,
         "p": true
@@ -722,7 +722,7 @@
       null
     ]
   },
-  "grand_total": 710858,
+  "grand_total": 710861,
   "live_campaigns": [
     {
       "id": "120239455647850748",
@@ -744,7 +744,7 @@
       "name": "Realถูกดีจริง",
       "status": "ACTIVE",
       "daily_budget": 910.0,
-      "spend_today": 99.4,
+      "spend_today": 100.85,
       "msgs_today": 12,
       "spend_7d": 5554.93,
       "msgs_7d": 778,
@@ -809,7 +809,7 @@
       "name": "ถูกดีจริง | CAPI Purchase Test (หาคนโอนจริงในแชท) | ฿250d | 2026-12-18",
       "status": "ACTIVE",
       "daily_budget": 250.0,
-      "spend_today": 35.96,
+      "spend_today": 37.15,
       "msgs_today": 0,
       "spend_7d": 1284.08,
       "msgs_7d": 30,
@@ -860,11 +860,11 @@
       "active_campaigns": 2,
       "paused_campaigns": 0,
       "active_daily_budget": 1160.0,
-      "spend_today": 135.36,
+      "spend_today": 138.0,
       "msgs_today": 12,
       "spend_7d": 6839.01,
       "msgs_7d": 808,
-      "spend_mtd": 19606.38,
+      "spend_mtd": 19609.02,
       "cost_per_msg_7d": 8.5
     },
     {
