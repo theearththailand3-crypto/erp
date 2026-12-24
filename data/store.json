@@ -2750,35 +2750,35 @@
   "ad_spend_overrides": {
     "STprint": {
       "page": "STprint",
-      "daily_budget": 320,
-      "boost_pct": "+20%",
-      "adjusted_budget": 384,
-      "boost_date": "2026-11-27",
+      "daily_budget": 0.0,
+      "boost_pct": "PAUSED",
+      "adjusted_budget": 0.0,
+      "boost_date": "2026-12-24",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
-      "meta_active_campaigns": 2,
+      "meta_synced_at": "24/12/2026 14:24",
+      "meta_active_campaigns": 0,
       "auto_synced": true
     },
     "PLP": {
       "page": "PLP",
-      "daily_budget": 1160,
-      "boost_pct": "+3%",
-      "adjusted_budget": 1200,
-      "boost_date": "2026-12-18",
+      "daily_budget": 1200.0,
+      "boost_pct": "-20%",
+      "adjusted_budget": 960.0,
+      "boost_date": "2026-12-24",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
-      "meta_active_campaigns": 2,
+      "meta_synced_at": "24/12/2026 14:24",
+      "meta_active_campaigns": 1,
       "auto_synced": true
     },
     "ถูกดีจริง": {
       "page": "ถูกดีจริง",
-      "daily_budget": 760,
-      "boost_pct": "+53%",
-      "adjusted_budget": 1160,
-      "boost_date": "2026-12-18",
+      "daily_budget": 1160.0,
+      "boost_pct": "-22%",
+      "adjusted_budget": 910.0,
+      "boost_date": "2026-12-24",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
-      "meta_active_campaigns": 2,
+      "meta_synced_at": "24/12/2026 14:24",
+      "meta_active_campaigns": 1,
       "auto_synced": true
     },
     "โรงงานสติ๊กเกอร์25": {
@@ -2788,7 +2788,7 @@
       "adjusted_budget": 570,
       "boost_date": "2026-12-18",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
+      "meta_synced_at": "24/12/2026 14:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2799,7 +2799,7 @@
       "adjusted_budget": 150,
       "boost_date": "2026-12-02",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
+      "meta_synced_at": "24/12/2026 14:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2810,7 +2810,7 @@
       "adjusted_budget": 0,
       "boost_date": "",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
+      "meta_synced_at": "24/12/2026 14:24",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
@@ -2829,7 +2829,7 @@
       "adjusted_budget": 250,
       "boost_date": "2026-12-18",
       "monthly_total": 0,
-      "meta_synced_at": "24/12/2026 14:08",
+      "meta_synced_at": "24/12/2026 14:24",
       "meta_active_campaigns": 1,
       "auto_synced": true
     }
@@ -3643,8 +3643,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1798096150665,
-  "updated_at": "2026-12-24 14:09:10",
+  "updated_ts": 1798097085162,
+  "updated_at": "2026-12-24 14:24:45",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
