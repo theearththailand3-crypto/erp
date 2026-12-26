@@ -2755,51 +2755,51 @@
       "adjusted_budget": 0,
       "boost_date": "2026-12-24",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
     "PLP": {
       "page": "PLP",
-      "daily_budget": 960.0,
+      "daily_budget": 960,
       "boost_pct": "-23%",
-      "adjusted_budget": 740.0,
+      "adjusted_budget": 740,
       "boost_date": "2026-12-26",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
     "ถูกดีจริง": {
       "page": "ถูกดีจริง",
-      "daily_budget": 910.0,
+      "daily_budget": 910,
       "boost_pct": "-23%",
-      "adjusted_budget": 700.0,
+      "adjusted_budget": 700,
       "boost_date": "2026-12-26",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
     "โรงงานสติ๊กเกอร์25": {
       "page": "โรงงานสติ๊กเกอร์25",
-      "daily_budget": 570.0,
+      "daily_budget": 570,
       "boost_pct": "-23%",
-      "adjusted_budget": 440.0,
+      "adjusted_budget": 440,
       "boost_date": "2026-12-26",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
     "ถูกเว้ย25": {
       "page": "ถูกเว้ย25",
-      "daily_budget": 150.0,
+      "daily_budget": 150,
       "boost_pct": "-20%",
-      "adjusted_budget": 120.0,
+      "adjusted_budget": 120,
       "boost_date": "2026-12-26",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 1,
       "auto_synced": true
     },
@@ -2810,7 +2810,7 @@
       "adjusted_budget": 0,
       "boost_date": "",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 0,
       "auto_synced": true
     },
@@ -2824,12 +2824,12 @@
     },
     "ปริ้นฉลาก": {
       "page": "ปริ้นฉลาก",
-      "daily_budget": 250.0,
+      "daily_budget": 250,
       "boost_pct": "-22%",
-      "adjusted_budget": 195.0,
+      "adjusted_budget": 195,
       "boost_date": "2026-12-26",
       "monthly_total": 0,
-      "meta_synced_at": "26/12/2026 08:18",
+      "meta_synced_at": "26/12/2026 08:30",
       "meta_active_campaigns": 1,
       "auto_synced": true
     }
@@ -3643,8 +3643,8 @@
     "exp-gs-พ.ย.26-R59"
   ],
   "admin_daily_overrides": {},
-  "updated_ts": 1798247943799,
-  "updated_at": "2026-12-26 08:19:03",
+  "updated_ts": 1798248617933,
+  "updated_at": "2026-12-26 08:30:17",
   "reorder_history": [
     {
       "id": "ro_1796705054039_0",
